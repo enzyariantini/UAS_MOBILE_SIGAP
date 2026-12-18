@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../profile/screens/profile_screen.dart';
 import '../../reports/screens/report_form_screen.dart';
+import '../../reports/screens/report_history_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -188,6 +189,24 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                 ),
               ],
+            ),
+            const SizedBox(height: 12),
+            SizedBox(
+              width: double.infinity,
+              child: _menuCard(
+                icon: Icons.history,
+                title: 'Riwayat Laporan',
+                subtitle: 'Lihat laporan saya',
+                color: AppTheme.accentRed,
+                onTap: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => const ReportHistoryScreen(),
+                    ),
+                  );
+                },
+              ),
             ),
             const SizedBox(height: 24),
 
