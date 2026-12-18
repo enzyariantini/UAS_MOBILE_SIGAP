@@ -1,6 +1,8 @@
 
 import 'package:flutter/material.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../admin/screens/admin_dashboard_screen.dart';
+import '../../admin/screens/admin_login_screen.dart';
 import '../../home/screens/home_screen.dart';
 import 'register_screen.dart';
 
@@ -56,11 +58,35 @@ class _LoginScreenState extends State<LoginScreen> {
       return;
     }
 
-    Navigator.pushReplacement(
+    final email = emailController.text.trim().toLowerCase();
+    final password = passwordController.text;
+
+    if (email == AdminLoginScreen.adminEmail) {
+      if (password != AdminLoginScreen.adminPassword) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Password admin tidak sesuai.'),
+          ),
+        );
+        return;
+      }
+
+      Navigator.pushAndRemoveUntil(
+        context,
+        MaterialPageRoute(
+          builder: (context) => const AdminDashboardScreen(),
+        ),
+        (route) => false,
+      );
+      return;
+    }
+
+    Navigator.pushAndRemoveUntil(
       context,
       MaterialPageRoute(
         builder: (context) => const HomeScreen(),
       ),
+      (route) => false,
     );
   }
 
@@ -224,6 +250,31 @@ class _LoginScreenState extends State<LoginScreen> {
                       ),
                     ),
                   ],
+                ),
+
+                const SizedBox(height: 8),
+
+                TextButton.icon(
+                  onPressed: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => const AdminLoginScreen(),
+                      ),
+                    );
+                  },
+                  icon: const Icon(
+                    Icons.admin_panel_settings_outlined,
+                    size: 18,
+                    color: Colors.grey,
+                  ),
+                  label: const Text(
+                    'Masuk sebagai Admin',
+                    style: TextStyle(
+                      color: Colors.grey,
+                      fontSize: 13,
+                    ),
+                  ),
                 ),
               ],
             ),

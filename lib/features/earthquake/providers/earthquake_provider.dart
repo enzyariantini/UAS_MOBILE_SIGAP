@@ -15,4 +15,25 @@ class EarthquakeProvider extends ChangeNotifier {
   EarthquakeModel? getEarthquakeById(String id) {
     return _repository.getEarthquakeById(id);
   }
+
+  void addEarthquake(EarthquakeModel earthquake) {
+    _repository.addEarthquake(earthquake);
+    notifyListeners();
+  }
+
+  bool updateEarthquake(EarthquakeModel earthquake) {
+    final isUpdated = _repository.updateEarthquake(earthquake);
+    if (isUpdated) {
+      notifyListeners();
+    }
+    return isUpdated;
+  }
+
+  bool deleteEarthquake(String id) {
+    final isDeleted = _repository.deleteEarthquake(id);
+    if (isDeleted) {
+      notifyListeners();
+    }
+    return isDeleted;
+  }
 }

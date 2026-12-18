@@ -37,4 +37,23 @@ class EarthquakeRepository {
       return null;
     }
   }
+
+  void addEarthquake(EarthquakeModel earthquake) {
+    _earthquakes.insert(0, earthquake);
+  }
+
+  bool updateEarthquake(EarthquakeModel updatedEarthquake) {
+    final index = _earthquakes.indexWhere(
+      (earthquake) => earthquake.id == updatedEarthquake.id,
+    );
+    if (index == -1) return false;
+    _earthquakes[index] = updatedEarthquake;
+    return true;
+  }
+
+  bool deleteEarthquake(String id) {
+    final initialLength = _earthquakes.length;
+    _earthquakes.removeWhere((earthquake) => earthquake.id == id);
+    return _earthquakes.length < initialLength;
+  }
 }
