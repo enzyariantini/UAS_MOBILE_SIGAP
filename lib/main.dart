@@ -1,4 +1,4 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import 'core/theme/app_theme.dart';
@@ -15,6 +15,9 @@ import 'features/guide/repositories/earthquake_guide_repository.dart';
 
 import 'features/evacuation/providers/evacuation_provider.dart';
 import 'features/evacuation/repositories/evacuation_repository.dart';
+
+import 'features/sos/providers/emergency_provider.dart';
+import 'features/sos/repositories/emergency_repository.dart';
 
 void main() {
   runApp(const SIGAPApp());
@@ -41,6 +44,11 @@ class SIGAPApp extends StatelessWidget {
         ChangeNotifierProvider(
           create: (_) => EvacuationProvider(
             EvacuationRepository(),
+          ),
+        ),
+        ChangeNotifierProvider(
+          create: (_) => EmergencyProvider(
+            EmergencyRepository(),
           ),
         ),
       ],
