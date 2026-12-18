@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import '../../../core/theme/app_theme.dart';
+import '../models/report_model.dart';
+import '../providers/report_provider.dart';
 
 class ReportFormScreen extends StatefulWidget {
   const ReportFormScreen({super.key});
@@ -129,11 +132,20 @@ class _ReportFormScreenState extends State<ReportFormScreen> {
       return;
     }
 
+    final report = ReportModel(
+      id: DateTime.now().microsecondsSinceEpoch.toString(),
+      reporterName: _reporterNameController.text.trim(),
+      location: _locationController.text.trim(),
+      dateTime: _dateTimeController.text.trim(),
+      condition: _selectedCondition!,
+      description: _descriptionController.text.trim(),
+    );
+
+    context.read<ReportProvider>().addReport(report);
+
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(
-        content: Text(
-          'Laporan gempa berhasil dikirim (simulasi). Data belum disimpan ke server.',
-        ),
+        content: Text('Laporan gempa berhasil ditambahkan ke riwayat.'),
       ),
     );
 
@@ -142,6 +154,7 @@ class _ReportFormScreenState extends State<ReportFormScreen> {
     _locationController.clear();
     _dateTimeController.clear();
     _descriptionController.clear();
+
     setState(() {
       _selectedDateTime = null;
       _selectedCondition = null;
