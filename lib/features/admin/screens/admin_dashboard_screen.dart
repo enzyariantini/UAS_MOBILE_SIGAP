@@ -1,10 +1,10 @@
-
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/theme/app_theme.dart';
 import '../../auth/screens/login_screen.dart';
 import '../../earthquake/providers/earthquake_provider.dart';
+import '../../evacuation/screens/admin_evacuation_screen.dart';
 import 'admin_earthquake_screen.dart';
 import 'admin_report_verification_screen.dart';
 
@@ -22,6 +22,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
   final List<String> _titles = [
     'Dashboard Admin',
     'Verifikasi Laporan',
+    'Kelola Evakuasi',
     'Profil Admin',
   ];
 
@@ -58,6 +59,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
         children: const [
           AdminEarthquakeScreen(showAppBar: false),
           AdminReportVerificationScreen(),
+          AdminEvacuationScreen(showAppBar: false),
           _AdminProfileBody(),
         ],
       ),
@@ -79,6 +81,10 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
           BottomNavigationBarItem(
             icon: Icon(Icons.fact_check_outlined),
             label: 'Verifikasi',
+          ),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.location_on_outlined),
+            label: 'Kelola Evakuasi',
           ),
           BottomNavigationBarItem(
             icon: Icon(Icons.admin_panel_settings_outlined),

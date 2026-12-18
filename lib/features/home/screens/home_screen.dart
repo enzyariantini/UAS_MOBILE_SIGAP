@@ -1,7 +1,7 @@
-
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../earthquake/screens/earthquake_list_screen.dart';
+import '../../evacuation/screens/evacuation_list_screen.dart';
 import '../../guide/screens/earthquake_guide_screen.dart';
 import '../../profile/screens/profile_screen.dart';
 import '../../reports/screens/report_form_screen.dart';
@@ -66,221 +66,236 @@ class _HomeScreenState extends State<HomeScreen> {
 
   Widget _buildDashboardBody() {
     return SingleChildScrollView(
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Text(
-              'Halo, Pengguna!',
-              style: TextStyle(
-                fontSize: 24,
-                fontWeight: FontWeight.bold,
-                color: AppTheme.darkGrey,
-              ),
+      padding: const EdgeInsets.all(20),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text(
+            'Halo, Pengguna!',
+            style: TextStyle(
+              fontSize: 24,
+              fontWeight: FontWeight.bold,
+              color: AppTheme.darkGrey,
             ),
-            const SizedBox(height: 6),
-            const Text(
-              'Tetap waspada dan selalu siap menghadapi gempa bumi.',
-              style: TextStyle(color: Colors.grey),
-            ),
-            const SizedBox(height: 24),
+          ),
+          const SizedBox(height: 6),
+          const Text(
+            'Tetap waspada dan selalu siap menghadapi gempa bumi.',
+            style: TextStyle(color: Colors.grey),
+          ),
+          const SizedBox(height: 24),
 
-            // Informasi gempa
-            Material(
-              color: AppTheme.primaryRed,
+          // Informasi gempa
+          Material(
+            color: AppTheme.primaryRed,
+            borderRadius: BorderRadius.circular(16),
+            child: InkWell(
               borderRadius: BorderRadius.circular(16),
-              child: InkWell(
-                borderRadius: BorderRadius.circular(16),
-                onTap: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (context) => const EarthquakeListScreen(),
-                    ),
-                  );
-                },
-                child: Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.all(20),
-                  child: const Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Icon(
-                            Icons.public,
-                            color: Colors.white,
-                            size: 35,
-                          ),
-                          Icon(
-                            Icons.arrow_forward_ios,
-                            color: Colors.white70,
-                            size: 18,
-                          ),
-                        ],
-                      ),
-                      SizedBox(height: 12),
-                      Text(
-                        'INFORMASI GEMPA',
-                        style: TextStyle(
-                          color: Colors.white70,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                      SizedBox(height: 8),
-                      Text(
-                        'Pantau Informasi Gempa Terkini',
-                        style: TextStyle(
+              onTap: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) => const EarthquakeListScreen(),
+                  ),
+                );
+              },
+              child: Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(20),
+                child: const Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Icon(
+                          Icons.public,
                           color: Colors.white,
-                          fontSize: 19,
-                          fontWeight: FontWeight.bold,
+                          size: 35,
                         ),
-                      ),
-                      SizedBox(height: 6),
-                      Text(
-                        'Dapatkan informasi dan peringatan gempa bumi.',
-                        style: TextStyle(color: Colors.white),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-            const SizedBox(height: 24),
-
-            const Text(
-              'Layanan Utama',
-              style: TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.bold,
-                color: AppTheme.darkGrey,
-              ),
-            ),
-            const SizedBox(height: 14),
-
-            Row(
-              children: [
-                Expanded(
-                  child: _menuCard(
-                    icon: Icons.sos,
-                    title: 'SOS Darurat',
-                    subtitle: 'Bantuan darurat',
-                    color: AppTheme.primaryRed,
-                    onTap: () {},
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: _menuCard(
-                    icon: Icons.menu_book_outlined,
-                    title: 'Panduan',
-                    subtitle: 'Panduan gempa',
-                    color: Colors.blueGrey,
-                    onTap: () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (context) => const EarthquakeGuideScreen(),
+                        Icon(
+                          Icons.arrow_forward_ios,
+                          color: Colors.white70,
+                          size: 18,
                         ),
-                      );
-                    },
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 12),
-            Row(
-              children: [
-                Expanded(
-                  child: _menuCard(
-                    icon: Icons.location_on_outlined,
-                    title: 'Evakuasi',
-                    subtitle: 'Titik evakuasi',
-                    color: Colors.deepOrange,
-                    onTap: () {},
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: _menuCard(
-                    icon: Icons.report_outlined,
-                    title: 'Laporan',
-                    subtitle: 'Kirim laporan',
-                    color: Colors.blueGrey,
-                    onTap: () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (context) => const ReportFormScreen(),
-                        ),
-                      );
-                    },
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 12),
-            SizedBox(
-              width: double.infinity,
-              child: _menuCard(
-                icon: Icons.history,
-                title: 'Riwayat Laporan',
-                subtitle: 'Lihat laporan saya',
-                color: AppTheme.accentRed,
-                onTap: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (context) => const ReportHistoryScreen(),
+                      ],
                     ),
-                  );
-                },
-              ),
-            ),
-            const SizedBox(height: 24),
-
-            const Text(
-              'Tips Keselamatan',
-              style: TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.bold,
-                color: AppTheme.darkGrey,
-              ),
-            ),
-            const SizedBox(height: 12),
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(14),
-              ),
-              child: const Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Icon(
-                    Icons.health_and_safety,
-                    color: AppTheme.primaryRed,
-                    size: 30,
-                  ),
-                  SizedBox(width: 12),
-                  Expanded(
-                    child: Text(
-                      'Saat terjadi gempa, lindungi kepala, berlindung di bawah meja yang kokoh, dan jauhi kaca.',
+                    SizedBox(height: 12),
+                    Text(
+                      'INFORMASI GEMPA',
                       style: TextStyle(
-                        fontSize: 14,
-                        color: AppTheme.darkGrey,
-                        height: 1.5,
+                        color: Colors.white70,
+                        fontWeight: FontWeight.bold,
                       ),
                     ),
-                  ),
-                ],
+                    SizedBox(height: 8),
+                    Text(
+                      'Pantau Informasi Gempa Terkini',
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 19,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    SizedBox(height: 6),
+                    Text(
+                      'Dapatkan informasi dan peringatan gempa bumi.',
+                      style: TextStyle(color: Colors.white),
+                    ),
+                  ],
+                ),
               ),
             ),
-          ],
-        ),
-      );
+          ),
+          const SizedBox(height: 24),
+
+          const Text(
+            'Layanan Utama',
+            style: TextStyle(
+              fontSize: 18,
+              fontWeight: FontWeight.bold,
+              color: AppTheme.darkGrey,
+            ),
+          ),
+          const SizedBox(height: 14),
+
+          Row(
+            children: [
+              Expanded(
+                child: _menuCard(
+                  icon: Icons.sos,
+                  title: 'SOS Darurat',
+                  subtitle: 'Bantuan darurat',
+                  color: AppTheme.primaryRed,
+                  onTap: () {},
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: _menuCard(
+                  icon: Icons.menu_book_outlined,
+                  title: 'Panduan',
+                  subtitle: 'Panduan gempa',
+                  color: Colors.blueGrey,
+                  onTap: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => const EarthquakeGuideScreen(),
+                      ),
+                    );
+                  },
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              Expanded(
+                child: _menuCard(
+                  icon: Icons.location_on_outlined,
+                  title: 'Evakuasi',
+                  subtitle: 'Titik evakuasi',
+                  color: Colors.deepOrange,
+                  onTap: () {
+                    debugPrint('MENU EVAKUASI DIKLIK');
+
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(
+                        content: Text('Menu Evakuasi berhasil diklik'),
+                      ),
+                    );
+
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => const EvacuationListScreen(),
+                      ),
+                    );
+                  },
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: _menuCard(
+                  icon: Icons.report_outlined,
+                  title: 'Laporan',
+                  subtitle: 'Kirim laporan',
+                  color: Colors.blueGrey,
+                  onTap: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => const ReportFormScreen(),
+                      ),
+                    );
+                  },
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          SizedBox(
+            width: double.infinity,
+            child: _menuCard(
+              icon: Icons.history,
+              title: 'Riwayat Laporan',
+              subtitle: 'Lihat laporan saya',
+              color: AppTheme.accentRed,
+              onTap: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) => const ReportHistoryScreen(),
+                  ),
+                );
+              },
+            ),
+          ),
+          const SizedBox(height: 24),
+
+          const Text(
+            'Tips Keselamatan',
+            style: TextStyle(
+              fontSize: 18,
+              fontWeight: FontWeight.bold,
+              color: AppTheme.darkGrey,
+            ),
+          ),
+          const SizedBox(height: 12),
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(14),
+            ),
+            child: const Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Icon(
+                  Icons.health_and_safety,
+                  color: AppTheme.primaryRed,
+                  size: 30,
+                ),
+                SizedBox(width: 12),
+                Expanded(
+                  child: Text(
+                    'Saat terjadi gempa, lindungi kepala, berlindung di bawah meja yang kokoh, dan jauhi kaca.',
+                    style: TextStyle(
+                      fontSize: 14,
+                      color: AppTheme.darkGrey,
+                      height: 1.5,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
   }
 
   Widget _menuCard({
