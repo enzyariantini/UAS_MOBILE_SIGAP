@@ -2,6 +2,7 @@
 import 'package:flutter/material.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../profile/screens/profile_screen.dart';
+import '../../reports/screens/report_form_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -176,7 +177,14 @@ class _HomeScreenState extends State<HomeScreen> {
                     title: 'Laporan',
                     subtitle: 'Kirim laporan',
                     color: Colors.blueGrey,
-                    onTap: () {},
+                    onTap: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => const ReportFormScreen(),
+                        ),
+                      );
+                    },
                   ),
                 ),
               ],
