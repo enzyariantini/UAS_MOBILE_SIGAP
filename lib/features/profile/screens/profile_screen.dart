@@ -1,6 +1,8 @@
 
 import 'package:flutter/material.dart';
+
 import '../../../core/theme/app_theme.dart';
+import '../../auth/screens/login_screen.dart';
 
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
@@ -20,8 +22,6 @@ class ProfileScreen extends StatelessWidget {
         child: Column(
           children: [
             const SizedBox(height: 15),
-
-            // Foto profil
             const CircleAvatar(
               radius: 55,
               backgroundColor: Color(0xFFFFCDD2),
@@ -32,7 +32,6 @@ class ProfileScreen extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 15),
-
             const Text(
               'Pengguna SIGAP',
               style: TextStyle(
@@ -48,7 +47,6 @@ class ProfileScreen extends StatelessWidget {
             ),
             const SizedBox(height: 30),
 
-            // Informasi akun
             _profileSection(
               title: 'Informasi Akun',
               children: [
@@ -56,25 +54,21 @@ class ProfileScreen extends StatelessWidget {
                   icon: Icons.person_outline,
                   title: 'Nama Lengkap',
                   subtitle: 'Pengguna SIGAP',
-                  onTap: () {},
                 ),
                 _profileItem(
                   icon: Icons.email_outlined,
                   title: 'Email',
                   subtitle: 'pengguna@email.com',
-                  onTap: () {},
                 ),
                 _profileItem(
                   icon: Icons.phone_outlined,
                   title: 'Nomor Telepon',
                   subtitle: 'Belum ditambahkan',
-                  onTap: () {},
                 ),
               ],
             ),
             const SizedBox(height: 18),
 
-            // Pengaturan
             _profileSection(
               title: 'Pengaturan',
               children: [
@@ -82,28 +76,27 @@ class ProfileScreen extends StatelessWidget {
                   icon: Icons.notifications_outlined,
                   title: 'Notifikasi',
                   subtitle: 'Pengaturan pemberitahuan',
-                  onTap: () {},
                 ),
                 _profileItem(
                   icon: Icons.lock_outline,
                   title: 'Keamanan Akun',
                   subtitle: 'Pengaturan keamanan',
-                  onTap: () {},
                 ),
               ],
             ),
             const SizedBox(height: 25),
 
-            // Tombol keluar
             SizedBox(
               width: double.infinity,
               height: 50,
               child: OutlinedButton.icon(
                 onPressed: () {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
-                      content: Text('Fitur keluar belum diaktifkan.'),
+                  Navigator.pushAndRemoveUntil(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => const LoginScreen(),
                     ),
+                    (route) => false,
                   );
                 },
                 icon: const Icon(Icons.logout),
@@ -161,18 +154,25 @@ class ProfileScreen extends StatelessWidget {
     required IconData icon,
     required String title,
     required String subtitle,
-    required VoidCallback onTap,
   }) {
-    return ListTile(
-      contentPadding: EdgeInsets.zero,
-      leading: Icon(icon, color: AppTheme.primaryRed),
-      title: Text(
-        title,
-        style: const TextStyle(fontWeight: FontWeight.w600),
+    return Material(
+      color: Colors.transparent,
+      child: ListTile(
+        contentPadding: EdgeInsets.zero,
+        leading: Icon(
+          icon,
+          color: AppTheme.primaryRed,
+        ),
+        title: Text(
+          title,
+          style: const TextStyle(
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+        subtitle: Text(subtitle),
+        trailing: const Icon(Icons.chevron_right),
+        onTap: () {},
       ),
-      subtitle: Text(subtitle),
-      trailing: const Icon(Icons.chevron_right),
-      onTap: onTap,
     );
   }
 }
