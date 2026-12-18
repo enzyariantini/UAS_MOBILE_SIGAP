@@ -1,6 +1,7 @@
 
 import 'package:flutter/material.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../earthquake/screens/earthquake_list_screen.dart';
 import '../../profile/screens/profile_screen.dart';
 import '../../reports/screens/report_form_screen.dart';
 import '../../reports/screens/report_history_screen.dart';
@@ -84,44 +85,65 @@ class _HomeScreenState extends State<HomeScreen> {
             const SizedBox(height: 24),
 
             // Informasi gempa
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.all(20),
-              decoration: BoxDecoration(
-                color: AppTheme.primaryRed,
+            Material(
+              color: AppTheme.primaryRed,
+              borderRadius: BorderRadius.circular(16),
+              child: InkWell(
                 borderRadius: BorderRadius.circular(16),
-              ),
-              child: const Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Icon(
-                    Icons.public,
-                    color: Colors.white,
-                    size: 35,
-                  ),
-                  SizedBox(height: 12),
-                  Text(
-                    'INFORMASI GEMPA',
-                    style: TextStyle(
-                      color: Colors.white70,
-                      fontWeight: FontWeight.bold,
+                onTap: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => const EarthquakeListScreen(),
                     ),
+                  );
+                },
+                child: Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(20),
+                  child: const Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Icon(
+                            Icons.public,
+                            color: Colors.white,
+                            size: 35,
+                          ),
+                          Icon(
+                            Icons.arrow_forward_ios,
+                            color: Colors.white70,
+                            size: 18,
+                          ),
+                        ],
+                      ),
+                      SizedBox(height: 12),
+                      Text(
+                        'INFORMASI GEMPA',
+                        style: TextStyle(
+                          color: Colors.white70,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      SizedBox(height: 8),
+                      Text(
+                        'Pantau Informasi Gempa Terkini',
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontSize: 19,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      SizedBox(height: 6),
+                      Text(
+                        'Dapatkan informasi dan peringatan gempa bumi.',
+                        style: TextStyle(color: Colors.white),
+                      ),
+                    ],
                   ),
-                  SizedBox(height: 8),
-                  Text(
-                    'Pantau Informasi Gempa Terkini',
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 19,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                  SizedBox(height: 6),
-                  Text(
-                    'Dapatkan informasi dan peringatan gempa bumi.',
-                    style: TextStyle(color: Colors.white),
-                  ),
-                ],
+                ),
               ),
             ),
             const SizedBox(height: 24),
