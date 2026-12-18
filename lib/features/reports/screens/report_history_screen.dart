@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../core/theme/app_theme.dart';
+import 'report_detail_screen.dart';
 
 class ReportHistoryScreen extends StatefulWidget {
   const ReportHistoryScreen({super.key});
@@ -75,114 +76,18 @@ class _ReportHistoryScreenState extends State<ReportHistoryScreen> {
   }
 
   void _showReportDetail(_ReportHistoryItem report) {
-    final statusStyle = _getStatusStyle(report.status);
-
-    showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: AppTheme.white,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => ReportDetailScreen(
+          reporterName: 'Pengguna SIGAP',
+          location: report.location,
+          dateTime: report.dateTime,
+          condition: report.condition,
+          description: report.description,
+          status: report.status,
+        ),
       ),
-      builder: (context) {
-        return SafeArea(
-          child: Center(
-            heightFactor: 1,
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 560),
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Center(
-                      child: Container(
-                        width: 40,
-                        height: 4,
-                        decoration: BoxDecoration(
-                          color: Colors.grey.shade300,
-                          borderRadius: BorderRadius.circular(2),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 16),
-                    Row(
-                      children: [
-                        const Expanded(
-                          child: Text(
-                            'Detail Laporan Gempa',
-                            style: TextStyle(
-                              fontSize: 18,
-                              fontWeight: FontWeight.bold,
-                              color: AppTheme.darkGrey,
-                            ),
-                          ),
-                        ),
-                        _buildStatusBadge(report.status, statusStyle),
-                      ],
-                    ),
-                    const Divider(height: 24),
-                    _buildDetailItem(
-                      icon: Icons.location_on_outlined,
-                      label: 'Lokasi Kejadian',
-                      value: report.location,
-                      iconColor: AppTheme.primaryRed,
-                    ),
-                    const SizedBox(height: 14),
-                    _buildDetailItem(
-                      icon: Icons.calendar_today_outlined,
-                      label: 'Tanggal dan Waktu Laporan',
-                      value: report.dateTime,
-                      iconColor: AppTheme.accentRed,
-                    ),
-                    const SizedBox(height: 14),
-                    _buildDetailItem(
-                      icon: Icons.warning_amber_outlined,
-                      label: 'Kondisi Kerusakan',
-                      value: report.condition,
-                      iconColor: Colors.deepOrange,
-                    ),
-                    const SizedBox(height: 14),
-                    _buildDetailItem(
-                      icon: statusStyle.icon,
-                      label: 'Status Laporan',
-                      value: report.status,
-                      iconColor: statusStyle.foregroundColor,
-                    ),
-                    const SizedBox(height: 14),
-                    _buildDetailItem(
-                      icon: Icons.description_outlined,
-                      label: 'Deskripsi Kondisi',
-                      value: report.description,
-                      iconColor: AppTheme.darkGrey,
-                    ),
-                    const SizedBox(height: 24),
-                    SizedBox(
-                      width: double.infinity,
-                      height: 48,
-                      child: ElevatedButton(
-                        onPressed: () => Navigator.pop(context),
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: AppTheme.primaryRed,
-                          foregroundColor: AppTheme.white,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                        ),
-                        child: const Text(
-                          'Tutup',
-                          style: TextStyle(fontWeight: FontWeight.bold),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        );
-      },
     );
   }
 
@@ -231,52 +136,6 @@ class _ReportHistoryScreenState extends State<ReportHistoryScreen> {
               fontWeight: fontWeight,
               color: textColor,
             ),
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildDetailItem({
-    required IconData icon,
-    required String label,
-    required String value,
-    required Color iconColor,
-  }) {
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Container(
-          padding: const EdgeInsets.all(8),
-          decoration: BoxDecoration(
-            color: AppTheme.lightGrey,
-            borderRadius: BorderRadius.circular(10),
-          ),
-          child: Icon(icon, size: 20, color: iconColor),
-        ),
-        const SizedBox(width: 12),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                label,
-                style: const TextStyle(
-                  fontSize: 12,
-                  color: Colors.grey,
-                ),
-              ),
-              const SizedBox(height: 2),
-              Text(
-                value,
-                style: const TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w600,
-                  color: AppTheme.darkGrey,
-                  height: 1.4,
-                ),
-              ),
-            ],
           ),
         ),
       ],
