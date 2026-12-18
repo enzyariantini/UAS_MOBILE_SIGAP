@@ -1,3 +1,4 @@
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -5,16 +6,24 @@ import '../../../core/theme/app_theme.dart';
 import '../../auth/screens/login_screen.dart';
 import '../../earthquake/providers/earthquake_provider.dart';
 import 'admin_earthquake_screen.dart';
+import 'admin_report_verification_screen.dart';
 
 class AdminDashboardScreen extends StatefulWidget {
   const AdminDashboardScreen({super.key});
 
   @override
-  State<AdminDashboardScreen> createState() => _AdminDashboardScreenState();
+  State<AdminDashboardScreen> createState() =>
+      _AdminDashboardScreenState();
 }
 
 class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
   int _currentIndex = 0;
+
+  final List<String> _titles = [
+    'Dashboard Admin',
+    'Verifikasi Laporan',
+    'Profil Admin',
+  ];
 
   void _logoutAdmin() {
     Navigator.pushAndRemoveUntil(
@@ -33,7 +42,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
       appBar: AppBar(
         automaticallyImplyLeading: false,
         title: Text(
-          _currentIndex == 0 ? 'Dashboard Admin' : 'Profil Admin',
+          _titles[_currentIndex],
           style: const TextStyle(fontWeight: FontWeight.bold),
         ),
         actions: [
@@ -44,13 +53,17 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
           ),
         ],
       ),
-      body: _currentIndex == 0
-          ? const AdminEarthquakeScreen(showAppBar: false)
-          : _buildAdminProfileBody(),
+      body: IndexedStack(
+        index: _currentIndex,
+        children: const [
+          AdminEarthquakeScreen(showAppBar: false),
+          AdminReportVerificationScreen(),
+          _AdminProfileBody(),
+        ],
+      ),
       bottomNavigationBar: BottomNavigationBar(
         currentIndex: _currentIndex,
         onTap: (index) {
-          if (_currentIndex == index) return;
           setState(() {
             _currentIndex = index;
           });
@@ -64,6 +77,10 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
             label: 'Kelola Gempa',
           ),
           BottomNavigationBarItem(
+            icon: Icon(Icons.fact_check_outlined),
+            label: 'Verifikasi',
+          ),
+          BottomNavigationBarItem(
             icon: Icon(Icons.admin_panel_settings_outlined),
             label: 'Profil Admin',
           ),
@@ -71,9 +88,25 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
       ),
     );
   }
+}
 
-  Widget _buildAdminProfileBody() {
-    final totalEarthquakes = context.watch<EarthquakeProvider>().earthquakes.length;
+class _AdminProfileBody extends StatelessWidget {
+  const _AdminProfileBody();
+
+  void _logoutAdmin(BuildContext context) {
+    Navigator.pushAndRemoveUntil(
+      context,
+      MaterialPageRoute(
+        builder: (_) => const LoginScreen(),
+      ),
+      (route) => false,
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final totalEarthquakes =
+        context.watch<EarthquakeProvider>().earthquakes.length;
 
     return SafeArea(
       child: Align(
@@ -152,7 +185,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                   width: double.infinity,
                   height: 50,
                   child: OutlinedButton.icon(
-                    onPressed: _logoutAdmin,
+                    onPressed: () => _logoutAdmin(context),
                     icon: const Icon(Icons.logout),
                     label: const Text(
                       'KELUAR ADMIN',
@@ -160,7 +193,9 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                     ),
                     style: OutlinedButton.styleFrom(
                       foregroundColor: AppTheme.primaryRed,
-                      side: const BorderSide(color: AppTheme.primaryRed),
+                      side: const BorderSide(
+                        color: AppTheme.primaryRed,
+                      ),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(12),
                       ),
