@@ -7,6 +7,8 @@ import 'features/reports/providers/report_provider.dart';
 import 'features/reports/repositories/report_repository.dart';
 import 'features/earthquake/providers/earthquake_provider.dart';
 import 'features/earthquake/repositories/earthquake_repository.dart';
+import 'features/guide/providers/earthquake_guide_provider.dart';
+import 'features/guide/repositories/earthquake_guide_repository.dart';
 
 void main() {
   runApp(const SIGAPApp());
@@ -24,6 +26,9 @@ class SIGAPApp extends StatelessWidget {
         ),
         ChangeNotifierProvider(
           create: (_) => EarthquakeProvider(EarthquakeRepository()),
+        ),
+        ChangeNotifierProvider(
+          create: (_) => EarthquakeGuideProvider(EarthquakeGuideRepository()),
         ),
       ],
       child: MaterialApp(

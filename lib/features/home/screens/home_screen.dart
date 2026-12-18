@@ -2,6 +2,7 @@
 import 'package:flutter/material.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../earthquake/screens/earthquake_list_screen.dart';
+import '../../guide/screens/earthquake_guide_screen.dart';
 import '../../profile/screens/profile_screen.dart';
 import '../../reports/screens/report_form_screen.dart';
 import '../../reports/screens/report_history_screen.dart';
@@ -176,7 +177,14 @@ class _HomeScreenState extends State<HomeScreen> {
                     title: 'Panduan',
                     subtitle: 'Panduan gempa',
                     color: Colors.blueGrey,
-                    onTap: () {},
+                    onTap: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => const EarthquakeGuideScreen(),
+                        ),
+                      );
+                    },
                   ),
                 ),
               ],
