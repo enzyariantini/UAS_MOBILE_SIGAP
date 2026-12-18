@@ -1,14 +1,20 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import 'core/theme/app_theme.dart';
 import 'features/auth/screens/login_screen.dart';
+
 import 'features/reports/providers/report_provider.dart';
 import 'features/reports/repositories/report_repository.dart';
+
 import 'features/earthquake/providers/earthquake_provider.dart';
 import 'features/earthquake/repositories/earthquake_repository.dart';
+
 import 'features/guide/providers/earthquake_guide_provider.dart';
 import 'features/guide/repositories/earthquake_guide_repository.dart';
+
+import 'features/evacuation/providers/evacuation_provider.dart';
+import 'features/evacuation/repositories/evacuation_repository.dart';
 
 void main() {
   runApp(const SIGAPApp());
@@ -28,7 +34,14 @@ class SIGAPApp extends StatelessWidget {
           create: (_) => EarthquakeProvider(EarthquakeRepository()),
         ),
         ChangeNotifierProvider(
-          create: (_) => EarthquakeGuideProvider(EarthquakeGuideRepository()),
+          create: (_) => EarthquakeGuideProvider(
+            EarthquakeGuideRepository(),
+          ),
+        ),
+        ChangeNotifierProvider(
+          create: (_) => EvacuationProvider(
+            EvacuationRepository(),
+          ),
         ),
       ],
       child: MaterialApp(
