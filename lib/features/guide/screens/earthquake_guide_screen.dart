@@ -1,3 +1,4 @@
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -100,6 +101,7 @@ class EarthquakeGuideScreen extends StatelessWidget {
                       ],
                     ),
                   ),
+
                   const SizedBox(height: 18),
 
                   SingleChildScrollView(
@@ -114,27 +116,31 @@ class EarthquakeGuideScreen extends StatelessWidget {
                         const SizedBox(width: 8),
                         _FilterChipButton(
                           label: 'Sebelum Gempa',
-                          isSelected: selectedPhase == GuidePhaseType.before,
+                          isSelected:
+                              selectedPhase == GuidePhaseType.before,
                           onTap: () =>
                               provider.selectPhase(GuidePhaseType.before),
                         ),
                         const SizedBox(width: 8),
                         _FilterChipButton(
                           label: 'Saat Gempa',
-                          isSelected: selectedPhase == GuidePhaseType.during,
+                          isSelected:
+                              selectedPhase == GuidePhaseType.during,
                           onTap: () =>
                               provider.selectPhase(GuidePhaseType.during),
                         ),
                         const SizedBox(width: 8),
                         _FilterChipButton(
                           label: 'Setelah Gempa',
-                          isSelected: selectedPhase == GuidePhaseType.after,
+                          isSelected:
+                              selectedPhase == GuidePhaseType.after,
                           onTap: () =>
                               provider.selectPhase(GuidePhaseType.after),
                         ),
                       ],
                     ),
                   ),
+
                   const SizedBox(height: 18),
 
                   ...sections.map(
@@ -153,7 +159,9 @@ class EarthquakeGuideScreen extends StatelessWidget {
                     decoration: BoxDecoration(
                       color: AppTheme.white,
                       borderRadius: BorderRadius.circular(14),
-                      border: Border.all(color: Colors.grey.shade200),
+                      border: Border.all(
+                        color: Colors.grey.shade200,
+                      ),
                     ),
                     child: const Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -207,11 +215,16 @@ class _FilterChipButton extends StatelessWidget {
         onTap: onTap,
         borderRadius: BorderRadius.circular(20),
         child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+          padding: const EdgeInsets.symmetric(
+            horizontal: 14,
+            vertical: 8,
+          ),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(20),
             border: Border.all(
-              color: isSelected ? AppTheme.primaryRed : Colors.grey.shade300,
+              color: isSelected
+                  ? AppTheme.primaryRed
+                  : Colors.grey.shade300,
             ),
           ),
           child: Text(
@@ -219,7 +232,9 @@ class _FilterChipButton extends StatelessWidget {
             style: TextStyle(
               fontSize: 13,
               fontWeight: FontWeight.w600,
-              color: isSelected ? AppTheme.white : AppTheme.darkGrey,
+              color: isSelected
+                  ? AppTheme.white
+                  : AppTheme.darkGrey,
             ),
           ),
         ),
@@ -290,7 +305,7 @@ class _GuideSectionCard extends StatelessWidget {
                     ),
                     const SizedBox(height: 6),
                     Text(
-                      section.title,
+                      '${section.title} (${section.steps.length} langkah)',
                       style: const TextStyle(
                         fontSize: 17,
                         fontWeight: FontWeight.bold,
@@ -311,12 +326,17 @@ class _GuideSectionCard extends StatelessWidget {
               ),
             ],
           ),
+
           const Divider(height: 24),
+
           ...List.generate(section.steps.length, (index) {
             final step = section.steps[index];
             final isLast = index == section.steps.length - 1;
+
             return Padding(
-              padding: EdgeInsets.only(bottom: isLast ? 0 : 14),
+              padding: EdgeInsets.only(
+                bottom: isLast ? 0 : 14,
+              ),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
