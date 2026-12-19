@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -242,7 +241,7 @@ class AdminProfileScreen extends StatelessWidget {
                     _adminInfoTile(
                       icon: Icons.person_outline,
                       title: 'Nama Admin',
-                      subtitle: displayName,
+                      subtitle: 'Administrator',
                     ),
                     _adminInfoTile(
                       icon: Icons.email_outlined,
@@ -365,7 +364,7 @@ class AdminProfileScreen extends StatelessWidget {
                     onPressed: () => showLogoutDialog(context),
                     icon: const Icon(Icons.logout_rounded),
                     label: const Text(
-                      'KELUAR DARI PANEL ADMIN',
+                      'KELUAR ADMIN',
                       style: TextStyle(
                         fontWeight: FontWeight.bold,
                         letterSpacing: 0.3,
