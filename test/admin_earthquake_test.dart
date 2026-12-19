@@ -25,10 +25,7 @@ void main() {
   Widget buildTestApp(EarthquakeProvider provider, Widget home) {
     return ChangeNotifierProvider<EarthquakeProvider>.value(
       value: provider,
-      child: MaterialApp(
-        theme: AppTheme.lightTheme,
-        home: home,
-      ),
+      child: MaterialApp(theme: AppTheme.lightTheme, home: home),
     );
   }
 
@@ -37,10 +34,7 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  Future<void> tapVisible(
-    WidgetTester tester,
-    Finder finder,
-  ) async {
+  Future<void> tapVisible(WidgetTester tester, Finder finder) async {
     await tester.ensureVisible(finder);
     await tester.pumpAndSettle();
     await tester.tap(finder);
@@ -52,10 +46,7 @@ void main() {
     required String email,
     required String password,
   }) async {
-    await tester.enterText(
-      find.widgetWithText(TextFormField, 'Email'),
-      email,
-    );
+    await tester.enterText(find.widgetWithText(TextFormField, 'Email'), email);
 
     await tester.enterText(
       find.widgetWithText(TextFormField, 'Password'),
@@ -67,144 +58,132 @@ void main() {
     await tapVisible(tester, find.text('MASUK'));
   }
 
-  testWidgets(
-    'Admin Add button creates new earthquake and shows on list',
-    (WidgetTester tester) async {
-      final repository = EarthquakeRepository();
-      final provider = EarthquakeProvider(repository);
+  testWidgets('Admin Add button creates new earthquake and shows on list', (
+    WidgetTester tester,
+  ) async {
+    final repository = EarthquakeRepository();
+    final provider = EarthquakeProvider(repository);
 
-      await tester.pumpWidget(
-        buildTestApp(provider, const AdminEarthquakeScreen()),
-      );
+    await tester.pumpWidget(
+      buildTestApp(provider, const AdminEarthquakeScreen()),
+    );
 
-      expect(find.text('+ Tambah Informasi Gempa'), findsOneWidget);
-      expect(find.text('EDIT'), findsNWidgets(2));
-      expect(find.text('HAPUS'), findsNWidgets(2));
+    expect(find.text('+ Tambah Informasi Gempa'), findsOneWidget);
+    expect(find.text('EDIT'), findsNWidgets(2));
+    expect(find.text('HAPUS'), findsNWidgets(2));
 
-      await tapVisible(
-        tester,
-        find.text('+ Tambah Informasi Gempa'),
-      );
+    await tapVisible(tester, find.text('+ Tambah Informasi Gempa'));
 
-      expect(find.text('Tambah Informasi Gempa'), findsOneWidget);
+    expect(find.text('Tambah Informasi Gempa'), findsOneWidget);
 
-      await tester.enterText(
-        find.widgetWithText(TextFormField, 'Lokasi Gempa'),
-        'Wilayah C',
-      );
-      await tester.enterText(
-        find.widgetWithText(TextFormField, 'Wilayah'),
-        'Sulawesi (Simulasi)',
-      );
-      await tester.enterText(
-        find.widgetWithText(TextFormField, 'Magnitudo'),
-        '5.1',
-      );
-      await tester.enterText(
-        find.widgetWithText(TextFormField, 'Kedalaman (km)'),
-        '12',
-      );
-      await tester.enterText(
-        find.widgetWithText(TextFormField, 'Tanggal dan Waktu'),
-        '18 Desember 2026, 19:00 WITA',
-      );
-      await tester.enterText(
-        find.widgetWithText(TextFormField, 'Deskripsi'),
-        'Gempa simulasi baru untuk pengujian.',
-      );
-      await tester.enterText(
-        find.widgetWithText(TextFormField, 'Dampak'),
-        'Belum ada dampak (simulasi).',
-      );
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Lokasi Gempa'),
+      'Wilayah C',
+    );
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Wilayah'),
+      'Sulawesi (Simulasi)',
+    );
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Magnitudo'),
+      '5.1',
+    );
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Kedalaman (km)'),
+      '12',
+    );
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Tanggal dan Waktu'),
+      '18 Desember 2026, 19:00 WITA',
+    );
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Deskripsi'),
+      'Gempa simulasi baru untuk pengujian.',
+    );
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Dampak'),
+      'Belum ada dampak (simulasi).',
+    );
 
-      await hideKeyboard(tester);
+    await hideKeyboard(tester);
 
-      await tapVisible(
-        tester,
-        find.text('Simpan Data'),
-      );
+    await tapVisible(tester, find.text('Simpan Data'));
 
-      expect(find.text('Kelola Informasi Gempa'), findsOneWidget);
-      expect(find.text('Wilayah C'), findsOneWidget);
-      expect(find.text('EDIT'), findsNWidgets(3));
-      expect(find.text('HAPUS'), findsNWidgets(3));
-    },
-  );
+    expect(find.text('Kelola Informasi Gempa'), findsOneWidget);
+    expect(find.text('Wilayah C'), findsOneWidget);
+    expect(find.text('EDIT'), findsNWidgets(3));
+    expect(find.text('HAPUS'), findsNWidgets(3));
+  });
 
-  testWidgets(
-    'Admin Edit updates existing earthquake and preserves ID',
-    (WidgetTester tester) async {
-      final repository = EarthquakeRepository();
-      final provider = EarthquakeProvider(repository);
+  testWidgets('Admin Edit updates existing earthquake and preserves ID', (
+    WidgetTester tester,
+  ) async {
+    final repository = EarthquakeRepository();
+    final provider = EarthquakeProvider(repository);
 
-      await tester.pumpWidget(
-        buildTestApp(provider, const AdminEarthquakeScreen()),
-      );
+    await tester.pumpWidget(
+      buildTestApp(provider, const AdminEarthquakeScreen()),
+    );
 
-      expect(find.text('Wilayah A'), findsOneWidget);
+    expect(find.text('Wilayah A'), findsOneWidget);
 
-      final originalId = provider.earthquakes.first.id;
+    final originalId = provider.earthquakes.first.id;
 
-      await tapVisible(tester, find.text('EDIT').first);
+    await tapVisible(tester, find.text('EDIT').first);
 
-      expect(find.text('Edit Informasi Gempa'), findsOneWidget);
+    expect(find.text('Edit Informasi Gempa'), findsOneWidget);
 
-      await tester.enterText(
-        find.widgetWithText(TextFormField, 'Lokasi Gempa'),
-        'Wilayah A Diperbarui',
-      );
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Lokasi Gempa'),
+      'Wilayah A Diperbarui',
+    );
 
-      await hideKeyboard(tester);
+    await hideKeyboard(tester);
 
-      await tapVisible(
-        tester,
-        find.text('Simpan Perubahan'),
-      );
+    await tapVisible(tester, find.text('Simpan Perubahan'));
 
-      expect(find.text('Kelola Informasi Gempa'), findsOneWidget);
-      expect(find.text('Wilayah A Diperbarui'), findsOneWidget);
-      expect(find.text('Wilayah A'), findsNothing);
+    expect(find.text('Kelola Informasi Gempa'), findsOneWidget);
+    expect(find.text('Wilayah A Diperbarui'), findsOneWidget);
+    expect(find.text('Wilayah A'), findsNothing);
 
-      expect(
-        provider.getEarthquakeById(originalId)?.location,
-        'Wilayah A Diperbarui',
-      );
-    },
-  );
+    expect(
+      provider.getEarthquakeById(originalId)?.location,
+      'Wilayah A Diperbarui',
+    );
+  });
 
-  testWidgets(
-    'Admin Delete cancels on BATAL and deletes on YA, HAPUS',
-    (WidgetTester tester) async {
-      final repository = EarthquakeRepository();
-      final provider = EarthquakeProvider(repository);
+  testWidgets('Admin Delete cancels on BATAL and deletes on YA, HAPUS', (
+    WidgetTester tester,
+  ) async {
+    final repository = EarthquakeRepository();
+    final provider = EarthquakeProvider(repository);
 
-      await tester.pumpWidget(
-        buildTestApp(provider, const AdminEarthquakeScreen()),
-      );
+    await tester.pumpWidget(
+      buildTestApp(provider, const AdminEarthquakeScreen()),
+    );
 
-      expect(provider.earthquakes.length, 2);
+    expect(provider.earthquakes.length, 2);
 
-      await tapVisible(tester, find.text('HAPUS').first);
+    await tapVisible(tester, find.text('HAPUS').first);
 
-      expect(find.text('Hapus Informasi Gempa'), findsOneWidget);
-      expect(find.text('BATAL'), findsOneWidget);
-      expect(find.text('YA, HAPUS'), findsOneWidget);
+    expect(find.text('Hapus Informasi Gempa'), findsOneWidget);
+    expect(find.text('BATAL'), findsOneWidget);
+    expect(find.text('YA, HAPUS'), findsOneWidget);
 
-      await tester.tap(find.text('BATAL'));
-      await tester.pumpAndSettle();
+    await tester.tap(find.text('BATAL'));
+    await tester.pumpAndSettle();
 
-      expect(provider.earthquakes.length, 2);
-      expect(find.text('Wilayah A'), findsOneWidget);
+    expect(provider.earthquakes.length, 2);
+    expect(find.text('Wilayah A'), findsOneWidget);
 
-      await tapVisible(tester, find.text('HAPUS').first);
-      await tester.tap(find.text('YA, HAPUS'));
-      await tester.pumpAndSettle();
+    await tapVisible(tester, find.text('HAPUS').first);
+    await tester.tap(find.text('YA, HAPUS'));
+    await tester.pumpAndSettle();
 
-      expect(provider.earthquakes.length, 1);
-      expect(find.text('Wilayah A'), findsNothing);
-      expect(find.text('Wilayah B'), findsOneWidget);
-    },
-  );
+    expect(provider.earthquakes.length, 1);
+    expect(find.text('Wilayah A'), findsNothing);
+    expect(find.text('Wilayah B'), findsOneWidget);
+  });
 
   testWidgets(
     'LoginScreen separates Admin and User dashboards and prevents cross-role access',
@@ -214,11 +193,7 @@ void main() {
       await tester.pumpWidget(const SIGAPApp());
 
       // Login Admin dengan password salah.
-      await login(
-        tester,
-        email: 'admin@sigap.id',
-        password: 'salah123',
-      );
+      await login(tester, email: 'admin@sigap.id', password: 'salah123');
 
       expect(find.byType(LoginScreen), findsOneWidget);
       expect(find.byType(HomeScreen), findsNothing);
@@ -247,18 +222,18 @@ void main() {
 
       expect(find.text('Admin SIGAP'), findsOneWidget);
 
-      // Logout melalui tombol pada AppBar.
+      // Logout melalui tombol pada AppBar dengan dialog konfirmasi.
       await tester.tap(find.byTooltip('Keluar Admin'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Konfirmasi Keluar'), findsOneWidget);
+      await tester.tap(find.text('YA, KELUAR'));
       await tester.pumpAndSettle();
 
       expect(find.byType(LoginScreen), findsOneWidget);
 
       // Login sebagai pengguna biasa.
-      await login(
-        tester,
-        email: 'user@sigap.id',
-        password: 'password123',
-      );
+      await login(tester, email: 'user@sigap.id', password: 'password123');
 
       expect(find.byType(HomeScreen), findsOneWidget);
       expect(find.byType(AdminDashboardScreen), findsNothing);
@@ -283,10 +258,7 @@ void main() {
       await tester.pumpWidget(const SIGAPApp());
 
       // Buka halaman login Admin.
-      await tapVisible(
-        tester,
-        find.text('Masuk sebagai Admin'),
-      );
+      await tapVisible(tester, find.text('Masuk sebagai Admin'));
 
       expect(find.byType(AdminLoginScreen), findsOneWidget);
 
@@ -303,10 +275,7 @@ void main() {
 
       await hideKeyboard(tester);
 
-      await tapVisible(
-        tester,
-        find.text('MASUK ADMIN'),
-      );
+      await tapVisible(tester, find.text('MASUK ADMIN'));
 
       expect(find.byType(AdminLoginScreen), findsOneWidget);
       expect(find.byType(AdminDashboardScreen), findsNothing);
@@ -324,10 +293,7 @@ void main() {
 
       await hideKeyboard(tester);
 
-      await tapVisible(
-        tester,
-        find.text('MASUK ADMIN'),
-      );
+      await tapVisible(tester, find.text('MASUK ADMIN'));
 
       expect(find.byType(AdminDashboardScreen), findsOneWidget);
       expect(find.byType(HomeScreen), findsNothing);
@@ -342,10 +308,7 @@ void main() {
 
       await hideKeyboard(tester);
 
-      await tapVisible(
-        tester,
-        find.text('Simpan Perubahan'),
-      );
+      await tapVisible(tester, find.text('Simpan Perubahan'));
 
       // Tunggu SnackBar selesai.
       await tester.pump(const Duration(seconds: 5));
@@ -357,24 +320,21 @@ void main() {
       await tester.tap(find.text('YA, HAPUS'));
       await tester.pumpAndSettle();
 
-      // Logout Admin melalui AppBar.
+      // Logout Admin melalui AppBar dengan dialog konfirmasi.
       await tester.tap(find.byTooltip('Keluar Admin'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Konfirmasi Keluar'), findsOneWidget);
+      await tester.tap(find.text('YA, KELUAR'));
       await tester.pumpAndSettle();
 
       expect(find.byType(LoginScreen), findsOneWidget);
 
       // Login sebagai pengguna biasa.
-      await login(
-        tester,
-        email: 'user@sigap.id',
-        password: 'password123',
-      );
+      await login(tester, email: 'user@sigap.id', password: 'password123');
 
       // Buka informasi gempa pada dashboard pengguna.
-      await tapVisible(
-        tester,
-        find.text('INFORMASI GEMPA'),
-      );
+      await tapVisible(tester, find.text('INFORMASI GEMPA'));
 
       expect(find.byType(EarthquakeListScreen), findsOneWidget);
       expect(find.text('Wilayah A Terkini'), findsOneWidget);

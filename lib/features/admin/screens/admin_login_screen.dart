@@ -77,9 +77,7 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
 
     if (password != _demoAdminPassword) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Password admin tidak sesuai.'),
-        ),
+        const SnackBar(content: Text('Password admin tidak sesuai.')),
       );
       return;
     }
@@ -87,7 +85,7 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
     Navigator.pushAndRemoveUntil(
       context,
       MaterialPageRoute(
-        builder: (_) => const AdminDashboardScreen(),
+        builder: (_) => AdminDashboardScreen(adminEmail: email),
       ),
       (route) => false,
     );

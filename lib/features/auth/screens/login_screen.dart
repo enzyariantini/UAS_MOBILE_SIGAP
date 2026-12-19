@@ -1,5 +1,5 @@
-
 import 'package:flutter/material.dart';
+
 import '../../../core/theme/app_theme.dart';
 import '../../admin/screens/admin_dashboard_screen.dart';
 import '../../admin/screens/admin_login_screen.dart';
@@ -64,9 +64,7 @@ class _LoginScreenState extends State<LoginScreen> {
     if (email == AdminLoginScreen.adminEmail) {
       if (password != AdminLoginScreen.adminPassword) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Password admin tidak sesuai.'),
-          ),
+          const SnackBar(content: Text('Password admin tidak sesuai.')),
         );
         return;
       }
@@ -74,7 +72,7 @@ class _LoginScreenState extends State<LoginScreen> {
       Navigator.pushAndRemoveUntil(
         context,
         MaterialPageRoute(
-          builder: (context) => const AdminDashboardScreen(),
+          builder: (context) => AdminDashboardScreen(adminEmail: email),
         ),
         (route) => false,
       );
@@ -83,9 +81,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
     Navigator.pushAndRemoveUntil(
       context,
-      MaterialPageRoute(
-        builder: (context) => const HomeScreen(),
-      ),
+      MaterialPageRoute(builder: (context) => const HomeScreen()),
       (route) => false,
     );
   }
@@ -106,178 +102,169 @@ class _LoginScreenState extends State<LoginScreen> {
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                const Icon(
-                  Icons.health_and_safety,
-                  size: 85,
-                  color: AppTheme.primaryRed,
-                ),
-                const SizedBox(height: 16),
-
-                const Text(
-                  'SIGAP',
-                  style: TextStyle(
-                    fontSize: 32,
-                    fontWeight: FontWeight.bold,
+                  const Icon(
+                    Icons.health_and_safety,
+                    size: 85,
                     color: AppTheme.primaryRed,
-                    letterSpacing: 2,
                   ),
-                ),
+                  const SizedBox(height: 16),
 
-                const SizedBox(height: 8),
-
-                const Text(
-                  'Stay Alert, Stay Safe.',
-                  style: TextStyle(
-                    fontSize: 14,
-                    color: AppTheme.darkGrey,
-                  ),
-                ),
-
-                const SizedBox(height: 40),
-
-                const Align(
-                  alignment: Alignment.centerLeft,
-                  child: Text(
-                    'Selamat Datang!',
+                  const Text(
+                    'SIGAP',
                     style: TextStyle(
-                      fontSize: 24,
+                      fontSize: 32,
                       fontWeight: FontWeight.bold,
-                      color: AppTheme.darkGrey,
+                      color: AppTheme.primaryRed,
+                      letterSpacing: 2,
                     ),
                   ),
-                ),
 
-                const SizedBox(height: 8),
+                  const SizedBox(height: 8),
 
-                const Align(
-                  alignment: Alignment.centerLeft,
-                  child: Text(
-                    'Silakan masuk untuk melanjutkan.',
-                    style: TextStyle(
-                      fontSize: 14,
-                      color: Colors.grey,
-                    ),
+                  const Text(
+                    'Stay Alert, Stay Safe.',
+                    style: TextStyle(fontSize: 14, color: AppTheme.darkGrey),
                   ),
-                ),
 
-                const SizedBox(height: 28),
+                  const SizedBox(height: 40),
 
-                TextFormField(
-                  controller: emailController,
-                  keyboardType: TextInputType.emailAddress,
-                  validator: _validateEmail,
-                  decoration: InputDecoration(
-                    labelText: 'Email',
-                    prefixIcon: const Icon(Icons.email_outlined),
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                  ),
-                ),
-
-                const SizedBox(height: 18),
-
-                TextFormField(
-                  controller: passwordController,
-                  obscureText: !isPasswordVisible,
-                  validator: _validatePassword,
-                  decoration: InputDecoration(
-                    labelText: 'Password',
-                    prefixIcon: const Icon(Icons.lock_outline),
-                    suffixIcon: IconButton(
-                      icon: Icon(
-                        isPasswordVisible
-                            ? Icons.visibility
-                            : Icons.visibility_off,
+                  const Align(
+                    alignment: Alignment.centerLeft,
+                    child: Text(
+                      'Selamat Datang!',
+                      style: TextStyle(
+                        fontSize: 24,
+                        fontWeight: FontWeight.bold,
+                        color: AppTheme.darkGrey,
                       ),
-                      onPressed: () {
-                        setState(() {
-                          isPasswordVisible = !isPasswordVisible;
-                        });
-                      },
-                    ),
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
                     ),
                   ),
-                ),
 
-                const SizedBox(height: 28),
+                  const SizedBox(height: 8),
 
-                SizedBox(
-                  width: double.infinity,
-                  height: 50,
-                  child: ElevatedButton(
-                    onPressed: _login,
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: AppTheme.primaryRed,
-                      foregroundColor: AppTheme.white,
-                      shape: RoundedRectangleBorder(
+                  const Align(
+                    alignment: Alignment.centerLeft,
+                    child: Text(
+                      'Silakan masuk untuk melanjutkan.',
+                      style: TextStyle(fontSize: 14, color: Colors.grey),
+                    ),
+                  ),
+
+                  const SizedBox(height: 28),
+
+                  TextFormField(
+                    controller: emailController,
+                    keyboardType: TextInputType.emailAddress,
+                    validator: _validateEmail,
+                    decoration: InputDecoration(
+                      labelText: 'Email',
+                      prefixIcon: const Icon(Icons.email_outlined),
+                      border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(12),
                       ),
                     ),
-                    child: const Text(
-                      'MASUK',
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.bold,
+                  ),
+
+                  const SizedBox(height: 18),
+
+                  TextFormField(
+                    controller: passwordController,
+                    obscureText: !isPasswordVisible,
+                    validator: _validatePassword,
+                    decoration: InputDecoration(
+                      labelText: 'Password',
+                      prefixIcon: const Icon(Icons.lock_outline),
+                      suffixIcon: IconButton(
+                        icon: Icon(
+                          isPasswordVisible
+                              ? Icons.visibility
+                              : Icons.visibility_off,
+                        ),
+                        onPressed: () {
+                          setState(() {
+                            isPasswordVisible = !isPasswordVisible;
+                          });
+                        },
+                      ),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
                       ),
                     ),
                   ),
-                ),
 
-                const SizedBox(height: 20),
+                  const SizedBox(height: 28),
 
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    const Text('Belum punya akun? '),
-                    TextButton(
-                      onPressed: () {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (context) => const RegisterScreen(),
-                          ),
-                        );
-                      },
+                  SizedBox(
+                    width: double.infinity,
+                    height: 50,
+                    child: ElevatedButton(
+                      onPressed: _login,
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: AppTheme.primaryRed,
+                        foregroundColor: AppTheme.white,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                      ),
                       child: const Text(
-                        'Daftar',
+                        'MASUK',
                         style: TextStyle(
-                          color: AppTheme.primaryRed,
+                          fontSize: 16,
                           fontWeight: FontWeight.bold,
                         ),
                       ),
                     ),
-                  ],
-                ),
-
-                const SizedBox(height: 8),
-
-                TextButton.icon(
-                  onPressed: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (context) => const AdminLoginScreen(),
-                      ),
-                    );
-                  },
-                  icon: const Icon(
-                    Icons.admin_panel_settings_outlined,
-                    size: 18,
-                    color: Colors.grey,
                   ),
-                  label: const Text(
-                    'Masuk sebagai Admin',
-                    style: TextStyle(
+
+                  const SizedBox(height: 20),
+
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      const Text('Belum punya akun? '),
+                      TextButton(
+                        onPressed: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (context) => const RegisterScreen(),
+                            ),
+                          );
+                        },
+                        child: const Text(
+                          'Daftar',
+                          style: TextStyle(
+                            color: AppTheme.primaryRed,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+
+                  const SizedBox(height: 8),
+
+                  TextButton.icon(
+                    onPressed: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => const AdminLoginScreen(),
+                        ),
+                      );
+                    },
+                    icon: const Icon(
+                      Icons.admin_panel_settings_outlined,
+                      size: 18,
                       color: Colors.grey,
-                      fontSize: 13,
+                    ),
+                    label: const Text(
+                      'Masuk sebagai Admin',
+                      style: TextStyle(color: Colors.grey, fontSize: 13),
                     ),
                   ),
-                ),
-              ],
-            ),
+                ],
+              ),
             ),
           ),
         ),
