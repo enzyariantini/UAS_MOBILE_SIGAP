@@ -1,11 +1,45 @@
 
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 import '../../../core/theme/app_theme.dart';
 import '../../auth/screens/login_screen.dart';
+import '../../earthquake/providers/earthquake_notification_provider.dart';
+import '../../earthquake/screens/notification_settings_screen.dart';
 
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
+
+  String _notificationSubtitle(BuildContext context) {
+    try {
+      final provider = context.watch<EarthquakeNotificationProvider>();
+      return provider.isEnabled
+          ? 'Peringatan gempa aktif'
+          : 'Peringatan gempa nonaktif';
+    } on ProviderNotFoundException {
+      return 'Pengaturan pemberitahuan';
+    }
+  }
+
+  void _openNotificationSettings(BuildContext context) {
+    try {
+      context.read<EarthquakeNotificationProvider>();
+    } on ProviderNotFoundException {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Pengaturan notifikasi belum tersedia.'),
+        ),
+      );
+      return;
+    }
+
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => const NotificationSettingsScreen(),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -75,7 +109,8 @@ class ProfileScreen extends StatelessWidget {
                 _profileItem(
                   icon: Icons.notifications_outlined,
                   title: 'Notifikasi',
-                  subtitle: 'Pengaturan pemberitahuan',
+                  subtitle: _notificationSubtitle(context),
+                  onTap: () => _openNotificationSettings(context),
                 ),
                 _profileItem(
                   icon: Icons.lock_outline,
@@ -154,6 +189,7 @@ class ProfileScreen extends StatelessWidget {
     required IconData icon,
     required String title,
     required String subtitle,
+    VoidCallback? onTap,
   }) {
     return Material(
       color: Colors.transparent,
@@ -171,7 +207,7 @@ class ProfileScreen extends StatelessWidget {
         ),
         subtitle: Text(subtitle),
         trailing: const Icon(Icons.chevron_right),
-        onTap: () {},
+        onTap: onTap ?? () {},
       ),
     );
   }

@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../earthquake/providers/earthquake_notification_provider.dart';
 import '../../earthquake/screens/earthquake_list_screen.dart';
+import '../../earthquake/screens/notification_settings_screen.dart';
 import '../../evacuation/screens/evacuation_list_screen.dart';
 import '../../guide/screens/earthquake_guide_screen.dart';
 import '../../profile/screens/profile_screen.dart';
@@ -15,8 +18,77 @@ class HomeScreen extends StatefulWidget {
   State<HomeScreen> createState() => _HomeScreenState();
 }
 
-class _HomeScreenState extends State<HomeScreen> {
+class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   int _currentIndex = 0;
+  EarthquakeNotificationProvider? _notificationProvider;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      _initNotifications();
+    });
+  }
+
+  void _initNotifications() {
+    try {
+      final provider = context.read<EarthquakeNotificationProvider>();
+      _notificationProvider = provider;
+      provider.initialize(
+        requestPermissionIfNeeded: true,
+        checkOnStart: true,
+      );
+      provider.startForegroundPolling();
+    } on ProviderNotFoundException {
+      _notificationProvider = null;
+    }
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    final provider = _notificationProvider;
+    if (provider == null) return;
+    if (state == AppLifecycleState.resumed) {
+      provider.refreshPermissionStatus();
+      if (provider.isEnabled) {
+        provider.checkForNewEarthquakes();
+      }
+      provider.startForegroundPolling();
+    } else if (state == AppLifecycleState.paused) {
+      provider.stopForegroundPolling();
+    }
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _notificationProvider?.stopForegroundPolling();
+    super.dispose();
+  }
+
+  void _openNotificationSettings() {
+    if (_notificationProvider == null) {
+      try {
+        _notificationProvider = context.read<EarthquakeNotificationProvider>();
+      } on ProviderNotFoundException {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Pengaturan notifikasi belum tersedia.'),
+          ),
+        );
+        return;
+      }
+    }
+
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => const NotificationSettingsScreen(),
+      ),
+    );
+  }
 
   void _onTabTapped(int index) {
     if (_currentIndex == index) return;
@@ -37,7 +109,8 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
               actions: [
                 IconButton(
-                  onPressed: () {},
+                  tooltip: 'Pengaturan Notifikasi',
+                  onPressed: _openNotificationSettings,
                   icon: const Icon(Icons.notifications_outlined),
                 ),
                 const SizedBox(width: 8),
