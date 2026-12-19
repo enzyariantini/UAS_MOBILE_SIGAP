@@ -16,6 +16,10 @@ class EarthquakeModel {
   final double? latitude;
   final double? longitude;
 
+  // Waktu kejadian absolut (UTC) untuk pengurutan akurat lintas zona waktu
+  // dan detik tanpa mengubah format tampilan `dateTime`.
+  final DateTime? occurredAt;
+
   const EarthquakeModel({
     required this.id,
     required this.location,
@@ -29,6 +33,7 @@ class EarthquakeModel {
     this.tsunamiPotential,
     this.latitude,
     this.longitude,
+    this.occurredAt,
   });
 
   /// Parsing aman dari Map (JSON/backend).
@@ -138,8 +143,8 @@ class EarthquakeModel {
         longitude! <= 180;
   }
 
-  /// Parsing tanggal/waktu untuk pengurutan.
-  /// Mendukung ISO 8601, dd/MM/yyyy, dan nama bulan Indonesia.
+  /// Parsing tanggal/waktu (wall-clock untuk tampilan).
+  /// Mendukung ISO 8601, dd/MM/yyyy, dan nama bulan Indonesia (termasuk detik).
   DateTime? get parsedDateTime {
     final raw = dateTime.trim();
 
@@ -148,8 +153,43 @@ class EarthquakeModel {
     final iso = DateTime.tryParse(raw);
     if (iso != null) return iso;
 
+    return _parseLocalizedDateTime(raw);
+  }
+
+  /// Representasi waktu kejadian (UTC jika zona waktu tersedia) untuk sorting
+  /// akurat lintas WIB, WITA, WIT, UTC, dan perbedaan detik.
+  DateTime? get sortDateTime {
+    if (occurredAt != null) {
+      return occurredAt!.toUtc();
+    }
+
+    final raw = dateTime.trim();
+    if (raw.isEmpty) return null;
+
+    final iso = DateTime.tryParse(raw);
+    if (iso != null) return iso.toUtc();
+
+    final localized = _parseLocalizedDateTime(raw);
+    if (localized == null) return null;
+
+    final offset = _timezoneOffset(raw);
+    if (offset != null) {
+      return DateTime.utc(
+        localized.year,
+        localized.month,
+        localized.day,
+        localized.hour,
+        localized.minute,
+        localized.second,
+      ).subtract(offset);
+    }
+
+    return localized;
+  }
+
+  static DateTime? _parseLocalizedDateTime(String raw) {
     final slashMatch = RegExp(
-      r'^(\d{1,2})/(\d{1,2})/(\d{4})(?:,\s*(\d{1,2}):(\d{2}))?',
+      r'^(\d{1,2})/(\d{1,2})/(\d{4})(?:,\s*(\d{1,2}):(\d{2})(?::(\d{2}))?)?',
     ).firstMatch(raw);
 
     if (slashMatch != null) {
@@ -158,14 +198,15 @@ class EarthquakeModel {
       final year = int.tryParse(slashMatch.group(3) ?? '');
       final hour = int.tryParse(slashMatch.group(4) ?? '0') ?? 0;
       final minute = int.tryParse(slashMatch.group(5) ?? '0') ?? 0;
+      final second = int.tryParse(slashMatch.group(6) ?? '0') ?? 0;
 
       if (day != null && month != null && year != null) {
-        return DateTime(year, month, day, hour, minute);
+        return DateTime(year, month, day, hour, minute, second);
       }
     }
 
     final textMatch = RegExp(
-      r'^(\d{1,2})\s+([A-Za-z]+)\s+(\d{4})(?:,\s*(\d{1,2}):(\d{2}))?',
+      r'^(\d{1,2})\s+([A-Za-z]+)\s+(\d{4})(?:,\s*(\d{1,2}):(\d{2})(?::(\d{2}))?)?',
     ).firstMatch(raw);
 
     if (textMatch != null) {
@@ -176,13 +217,34 @@ class EarthquakeModel {
       final year = int.tryParse(textMatch.group(3) ?? '');
       final hour = int.tryParse(textMatch.group(4) ?? '0') ?? 0;
       final minute = int.tryParse(textMatch.group(5) ?? '0') ?? 0;
+      final second = int.tryParse(textMatch.group(6) ?? '0') ?? 0;
 
       if (day != null && month != null && year != null) {
-        return DateTime(year, month, day, hour, minute);
+        return DateTime(year, month, day, hour, minute, second);
       }
     }
 
     return null;
+  }
+
+  static Duration? _timezoneOffset(String raw) {
+    final tzMatch = RegExp(
+      r'\b(WITA|WIB|WIT|UTC)\b',
+      caseSensitive: false,
+    ).firstMatch(raw);
+
+    switch (tzMatch?.group(1)?.toUpperCase()) {
+      case 'WIB':
+        return const Duration(hours: 7);
+      case 'WITA':
+        return const Duration(hours: 8);
+      case 'WIT':
+        return const Duration(hours: 9);
+      case 'UTC':
+        return Duration.zero;
+      default:
+        return null;
+    }
   }
 
   /// Format tanggal dan jam.
