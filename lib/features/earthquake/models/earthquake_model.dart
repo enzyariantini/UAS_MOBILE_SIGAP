@@ -1,3 +1,4 @@
+
 class EarthquakeModel {
   final String id;
   final String location;
@@ -10,6 +11,11 @@ class EarthquakeModel {
   final String source;
   final String? tsunamiPotential;
 
+  // Koordinat lokasi gempa untuk penanda pada peta.
+  // Dibuat opsional agar data lama tetap bisa digunakan.
+  final double? latitude;
+  final double? longitude;
+
   const EarthquakeModel({
     required this.id,
     required this.location,
@@ -21,17 +27,28 @@ class EarthquakeModel {
     required this.impact,
     required this.source,
     this.tsunamiPotential,
+    this.latitude,
+    this.longitude,
   });
 
-  /// Parsing aman dari Map (JSON/backend) dengan fallback untuk field null/opsional.
+  /// Parsing aman dari Map (JSON/backend).
   factory EarthquakeModel.fromMap(Map<String, dynamic> map) {
     return EarthquakeModel(
       id: _safeText(map['id'], fallback: ''),
-      location: _safeText(map['location'], fallback: 'Lokasi belum tersedia'),
-      region: _safeText(map['region'], fallback: 'Wilayah belum tersedia'),
+      location: _safeText(
+        map['location'],
+        fallback: 'Lokasi belum tersedia',
+      ),
+      region: _safeText(
+        map['region'],
+        fallback: 'Wilayah belum tersedia',
+      ),
       magnitude: _safeDouble(map['magnitude']),
       depth: _safeDouble(map['depth']),
-      dateTime: _safeText(map['dateTime'], fallback: 'Waktu belum tersedia'),
+      dateTime: _safeText(
+        map['dateTime'],
+        fallback: 'Waktu belum tersedia',
+      ),
       description: _safeText(
         map['description'],
         fallback: 'Deskripsi belum tersedia.',
@@ -40,11 +57,17 @@ class EarthquakeModel {
         map['impact'],
         fallback: 'Informasi dampak belum tersedia.',
       ),
-      source: _safeText(map['source'], fallback: 'Sumber tidak diketahui'),
+      source: _safeText(
+        map['source'],
+        fallback: 'Sumber tidak diketahui',
+      ),
       tsunamiPotential: _safeNullableText(map['tsunamiPotential']),
+      latitude: _safeNullableDouble(map['latitude']),
+      longitude: _safeNullableDouble(map['longitude']),
     );
   }
 
+  /// Mengubah data model menjadi Map.
   Map<String, dynamic> toMap() {
     return {
       'id': id,
@@ -57,10 +80,12 @@ class EarthquakeModel {
       'impact': impact,
       'source': source,
       'tsunamiPotential': tsunamiPotential,
+      'latitude': latitude,
+      'longitude': longitude,
     };
   }
 
-  /// Format magnitudo konsisten (contoh: "M 4.2").
+  /// Format magnitudo.
   String get formattedMagnitude {
     if (!magnitude.isFinite || magnitude <= 0) {
       return 'M -';
@@ -68,13 +93,17 @@ class EarthquakeModel {
     return 'M ${magnitude.toStringAsFixed(1)}';
   }
 
-  /// Format kedalaman konsisten dengan satuan km (contoh: "10 km" atau "12.5 km").
+  /// Format kedalaman.
   String get formattedDepth {
     if (!depth.isFinite || depth <= 0) {
       return 'Belum tersedia';
     }
+
     final isWhole = depth % 1 == 0;
-    final value = isWhole ? depth.toInt().toString() : depth.toStringAsFixed(1);
+    final value = isWhole
+        ? depth.toInt().toString()
+        : depth.toStringAsFixed(1);
+
     return '$value km';
   }
 
@@ -86,19 +115,34 @@ class EarthquakeModel {
   String get displayLocation =>
       location.trim().isEmpty ? 'Lokasi belum tersedia' : location.trim();
 
-  /// Teks potensi tsunami yang aman jika null/kosong.
+  /// Teks potensi tsunami.
   String get displayTsunamiPotential {
     final value = tsunamiPotential?.trim() ?? '';
+
     if (value.isEmpty) {
       return 'Belum ada informasi potensi tsunami';
     }
+
     return value;
   }
 
-  /// Parsing tanggal/waktu untuk pengurutan terbaru dan format tampilan.
-  /// Mendukung ISO 8601, "dd/MM/yyyy, HH:mm", dan "18 Desember 2026, 10:30 WITA".
+  /// Memeriksa apakah koordinat tersedia dan berada dalam rentang valid.
+  bool get hasValidCoordinates {
+    return latitude != null &&
+        longitude != null &&
+        latitude!.isFinite &&
+        longitude!.isFinite &&
+        latitude! >= -90 &&
+        latitude! <= 90 &&
+        longitude! >= -180 &&
+        longitude! <= 180;
+  }
+
+  /// Parsing tanggal/waktu untuk pengurutan.
+  /// Mendukung ISO 8601, dd/MM/yyyy, dan nama bulan Indonesia.
   DateTime? get parsedDateTime {
     final raw = dateTime.trim();
+
     if (raw.isEmpty) return null;
 
     final iso = DateTime.tryParse(raw);
@@ -107,12 +151,14 @@ class EarthquakeModel {
     final slashMatch = RegExp(
       r'^(\d{1,2})/(\d{1,2})/(\d{4})(?:,\s*(\d{1,2}):(\d{2}))?',
     ).firstMatch(raw);
+
     if (slashMatch != null) {
       final day = int.tryParse(slashMatch.group(1) ?? '');
       final month = int.tryParse(slashMatch.group(2) ?? '');
       final year = int.tryParse(slashMatch.group(3) ?? '');
       final hour = int.tryParse(slashMatch.group(4) ?? '0') ?? 0;
       final minute = int.tryParse(slashMatch.group(5) ?? '0') ?? 0;
+
       if (day != null && month != null && year != null) {
         return DateTime(year, month, day, hour, minute);
       }
@@ -121,12 +167,16 @@ class EarthquakeModel {
     final textMatch = RegExp(
       r'^(\d{1,2})\s+([A-Za-z]+)\s+(\d{4})(?:,\s*(\d{1,2}):(\d{2}))?',
     ).firstMatch(raw);
+
     if (textMatch != null) {
       final day = int.tryParse(textMatch.group(1) ?? '');
-      final month = _monthFromIndonesianName(textMatch.group(2) ?? '');
+      final month = _monthFromIndonesianName(
+        textMatch.group(2) ?? '',
+      );
       final year = int.tryParse(textMatch.group(3) ?? '');
       final hour = int.tryParse(textMatch.group(4) ?? '0') ?? 0;
       final minute = int.tryParse(textMatch.group(5) ?? '0') ?? 0;
+
       if (day != null && month != null && year != null) {
         return DateTime(year, month, day, hour, minute);
       }
@@ -135,9 +185,10 @@ class EarthquakeModel {
     return null;
   }
 
-  /// Format tanggal dan jam yang konsisten untuk kartu daftar dan halaman detail.
+  /// Format tanggal dan jam.
   String get formattedDateTime {
     final raw = dateTime.trim();
+
     if (raw.isEmpty) return 'Waktu belum tersedia';
 
     final parsed = parsedDateTime;
@@ -170,14 +221,19 @@ class EarthquakeModel {
     return '$day $month $year, $hour:$minute$tzSuffix';
   }
 
-  static String _safeText(dynamic value, {required String fallback}) {
+  static String _safeText(
+    dynamic value, {
+    required String fallback,
+  }) {
     if (value == null) return fallback;
+
     final text = value.toString().trim();
     return text.isEmpty ? fallback : text;
   }
 
   static String? _safeNullableText(dynamic value) {
     if (value == null) return null;
+
     final text = value.toString().trim();
     return text.isEmpty ? null : text;
   }
@@ -187,11 +243,30 @@ class EarthquakeModel {
       final result = value.toDouble();
       return result.isFinite ? result : 0;
     }
+
     if (value is String) {
-      final parsed = double.tryParse(value.trim().replaceAll(',', '.'));
+      final parsed = double.tryParse(
+        value.trim().replaceAll(',', '.'),
+      );
+
       if (parsed != null && parsed.isFinite) return parsed;
     }
+
     return 0;
+  }
+
+  static double? _safeNullableDouble(dynamic value) {
+    if (value == null) return null;
+
+    final parsed = value is num
+        ? value.toDouble()
+        : double.tryParse(
+            value.toString().trim().replaceAll(',', '.'),
+          );
+
+    if (parsed == null || !parsed.isFinite) return null;
+
+    return parsed;
   }
 
   static int? _monthFromIndonesianName(String name) {

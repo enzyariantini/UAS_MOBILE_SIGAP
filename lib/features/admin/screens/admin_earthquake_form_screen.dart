@@ -1,3 +1,4 @@
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -18,11 +19,14 @@ class AdminEarthquakeFormScreen extends StatefulWidget {
       _AdminEarthquakeFormScreenState();
 }
 
-class _AdminEarthquakeFormScreenState extends State<AdminEarthquakeFormScreen> {
+class _AdminEarthquakeFormScreenState
+    extends State<AdminEarthquakeFormScreen> {
   final _formKey = GlobalKey<FormState>();
 
   late final TextEditingController _locationController;
   late final TextEditingController _regionController;
+  late final TextEditingController _latitudeController;
+  late final TextEditingController _longitudeController;
   late final TextEditingController _magnitudeController;
   late final TextEditingController _depthController;
   late final TextEditingController _dateTimeController;
@@ -37,19 +41,33 @@ class _AdminEarthquakeFormScreenState extends State<AdminEarthquakeFormScreen> {
   @override
   void initState() {
     super.initState();
+
     final item = widget.earthquake;
-    _locationController = TextEditingController(text: item?.location ?? '');
-    _regionController = TextEditingController(text: item?.region ?? '');
+
+    _locationController =
+        TextEditingController(text: item?.location ?? '');
+    _regionController =
+        TextEditingController(text: item?.region ?? '');
+
+    _latitudeController = TextEditingController(
+      text: item?.latitude?.toString() ?? '',
+    );
+    _longitudeController = TextEditingController(
+      text: item?.longitude?.toString() ?? '',
+    );
+
     _magnitudeController = TextEditingController(
       text: item != null ? item.magnitude.toString() : '',
     );
     _depthController = TextEditingController(
       text: item != null ? item.depth.toString() : '',
     );
-    _dateTimeController = TextEditingController(text: item?.dateTime ?? '');
+    _dateTimeController =
+        TextEditingController(text: item?.dateTime ?? '');
     _descriptionController =
         TextEditingController(text: item?.description ?? '');
-    _impactController = TextEditingController(text: item?.impact ?? '');
+    _impactController =
+        TextEditingController(text: item?.impact ?? '');
     _sourceController =
         TextEditingController(text: item?.source ?? 'Data Simulasi');
   }
@@ -58,6 +76,8 @@ class _AdminEarthquakeFormScreenState extends State<AdminEarthquakeFormScreen> {
   void dispose() {
     _locationController.dispose();
     _regionController.dispose();
+    _latitudeController.dispose();
+    _longitudeController.dispose();
     _magnitudeController.dispose();
     _depthController.dispose();
     _dateTimeController.dispose();
@@ -76,42 +96,98 @@ class _AdminEarthquakeFormScreenState extends State<AdminEarthquakeFormScreen> {
 
   String? _validateMagnitude(String? value) {
     final trimmed = value?.trim().replaceAll(',', '.') ?? '';
+
     if (trimmed.isEmpty) {
       return 'Magnitudo tidak boleh kosong.';
     }
+
     final parsed = double.tryParse(trimmed);
+
     if (parsed == null || parsed <= 0 || parsed > 10) {
       return 'Masukkan magnitudo valid (0.1 - 10.0).';
     }
+
     return null;
   }
 
   String? _validateDepth(String? value) {
     final trimmed = value?.trim().replaceAll(',', '.') ?? '';
+
     if (trimmed.isEmpty) {
       return 'Kedalaman tidak boleh kosong.';
     }
+
     final parsed = double.tryParse(trimmed);
+
     if (parsed == null || parsed <= 0) {
       return 'Masukkan kedalaman valid dalam km (> 0).';
     }
+
+    return null;
+  }
+
+  String? _validateLatitude(String? value) {
+    final latitudeText = value?.trim().replaceAll(',', '.') ?? '';
+    final longitudeText = _longitudeController.text
+        .trim()
+        .replaceAll(',', '.');
+
+    if (latitudeText.isEmpty && longitudeText.isEmpty) {
+      return null;
+    }
+
+    if (latitudeText.isEmpty) {
+      return 'Latitude harus diisi.';
+    }
+
+    final latitude = double.tryParse(latitudeText);
+
+    if (latitude == null || latitude < -90 || latitude > 90) {
+      return 'Latitude harus antara -90 dan 90.';
+    }
+
+    return null;
+  }
+
+  String? _validateLongitude(String? value) {
+    final latitudeText =
+        _latitudeController.text.trim().replaceAll(',', '.');
+    final longitudeText = value?.trim().replaceAll(',', '.') ?? '';
+
+    if (latitudeText.isEmpty && longitudeText.isEmpty) {
+      return null;
+    }
+
+    if (longitudeText.isEmpty) {
+      return 'Longitude harus diisi.';
+    }
+
+    final longitude = double.tryParse(longitudeText);
+
+    if (longitude == null || longitude < -180 || longitude > 180) {
+      return 'Longitude harus antara -180 dan 180.';
+    }
+
     return null;
   }
 
   Future<void> _pickDateTime() async {
     final now = DateTime.now();
+
     final pickedDate = await showDatePicker(
       context: context,
       initialDate: now,
       firstDate: DateTime(now.year - 2),
       lastDate: DateTime(now.year + 1),
     );
+
     if (pickedDate == null || !mounted) return;
 
     final pickedTime = await showTimePicker(
       context: context,
       initialTime: TimeOfDay.fromDateTime(now),
     );
+
     if (pickedTime == null || !mounted) return;
 
     final day = pickedDate.day.toString().padLeft(2, '0');
@@ -174,9 +250,21 @@ class _AdminEarthquakeFormScreenState extends State<AdminEarthquakeFormScreen> {
     final magnitude = double.parse(
       _magnitudeController.text.trim().replaceAll(',', '.'),
     );
+
     final depth = double.parse(
       _depthController.text.trim().replaceAll(',', '.'),
     );
+
+    final latitudeText =
+        _latitudeController.text.trim().replaceAll(',', '.');
+    final longitudeText =
+        _longitudeController.text.trim().replaceAll(',', '.');
+
+    final double? latitude =
+        latitudeText.isEmpty ? null : double.parse(latitudeText);
+
+    final double? longitude =
+        longitudeText.isEmpty ? null : double.parse(longitudeText);
 
     final provider = context.read<EarthquakeProvider>();
 
@@ -191,8 +279,12 @@ class _AdminEarthquakeFormScreenState extends State<AdminEarthquakeFormScreen> {
         description: _descriptionController.text.trim(),
         impact: _impactController.text.trim(),
         source: _sourceController.text.trim(),
+        latitude: latitude,
+        longitude: longitude,
       );
+
       final isUpdated = provider.updateEarthquake(updated);
+
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
@@ -213,11 +305,17 @@ class _AdminEarthquakeFormScreenState extends State<AdminEarthquakeFormScreen> {
         description: _descriptionController.text.trim(),
         impact: _impactController.text.trim(),
         source: _sourceController.text.trim(),
+        latitude: latitude,
+        longitude: longitude,
       );
+
       provider.addEarthquake(created);
+
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('Informasi gempa berhasil ditambahkan (simulasi).'),
+          content: Text(
+            'Informasi gempa berhasil ditambahkan (simulasi).',
+          ),
         ),
       );
     }
@@ -231,7 +329,9 @@ class _AdminEarthquakeFormScreenState extends State<AdminEarthquakeFormScreen> {
       backgroundColor: AppTheme.lightGrey,
       appBar: AppBar(
         title: Text(
-          _isEditMode ? 'Edit Informasi Gempa' : 'Tambah Informasi Gempa',
+          _isEditMode
+              ? 'Edit Informasi Gempa'
+              : 'Tambah Informasi Gempa',
           style: const TextStyle(fontWeight: FontWeight.bold),
         ),
       ),
@@ -255,7 +355,9 @@ class _AdminEarthquakeFormScreenState extends State<AdminEarthquakeFormScreen> {
                       decoration: BoxDecoration(
                         color: AppTheme.white,
                         borderRadius: BorderRadius.circular(14),
-                        border: Border.all(color: Colors.grey.shade200),
+                        border: Border.all(
+                          color: Colors.grey.shade200,
+                        ),
                       ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -269,29 +371,101 @@ class _AdminEarthquakeFormScreenState extends State<AdminEarthquakeFormScreen> {
                             ),
                           ),
                           const SizedBox(height: 16),
+
                           TextFormField(
                             controller: _locationController,
-                            textCapitalization: TextCapitalization.words,
+                            textCapitalization:
+                                TextCapitalization.words,
                             validator: (v) =>
                                 _validateRequired(v, 'Lokasi gempa'),
                             decoration: _inputDecoration(
                               label: 'Lokasi Gempa',
-                              hint: 'Contoh: 25 km Barat Daya Wilayah A',
+                              hint:
+                                  'Contoh: 2 km Barat Laut Kecamatan Tejakula',
                               icon: Icons.location_on_outlined,
                             ),
                           ),
+
                           const SizedBox(height: 14),
+
                           TextFormField(
                             controller: _regionController,
-                            textCapitalization: TextCapitalization.words,
-                            validator: (v) => _validateRequired(v, 'Wilayah'),
+                            textCapitalization:
+                                TextCapitalization.words,
+                            validator: (v) =>
+                                _validateRequired(v, 'Wilayah'),
                             decoration: _inputDecoration(
                               label: 'Wilayah',
-                              hint: 'Contoh: Jawa Barat (Data Simulasi)',
+                              hint:
+                                  'Contoh: Kabupaten Buleleng, Bali',
                               icon: Icons.map_outlined,
                             ),
                           ),
+
                           const SizedBox(height: 14),
+
+                          const Text(
+                            'Koordinat Titik Gempa (Opsional)',
+                            style: TextStyle(
+                              fontWeight: FontWeight.w600,
+                              color: AppTheme.darkGrey,
+                            ),
+                          ),
+
+                          const SizedBox(height: 8),
+
+                          Row(
+                            children: [
+                              Expanded(
+                                child: TextFormField(
+                                  controller: _latitudeController,
+                                  keyboardType:
+                                      const TextInputType.numberWithOptions(
+                                    decimal: true,
+                                    signed: true,
+                                  ),
+                                  validator: _validateLatitude,
+                                  decoration: _inputDecoration(
+                                    label: 'Latitude',
+                                    hint: '-8.1150',
+                                    icon: Icons.south_outlined,
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(width: 12),
+                              Expanded(
+                                child: TextFormField(
+                                  controller: _longitudeController,
+                                  keyboardType:
+                                      const TextInputType.numberWithOptions(
+                                    decimal: true,
+                                    signed: true,
+                                  ),
+                                  validator: _validateLongitude,
+                                  decoration: _inputDecoration(
+                                    label: 'Longitude',
+                                    hint: '115.3200',
+                                    icon: Icons.east_outlined,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+
+                          const SizedBox(height: 8),
+
+                          Text(
+                            'Isi kedua koordinat agar titik gempa dapat '
+                            'ditampilkan pada peta. Koordinat dapat '
+                            'diperoleh dari Google Maps.',
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: Colors.grey.shade600,
+                            ),
+                          ),
+
+                          const SizedBox(height: 14),
+
                           Row(
                             children: [
                               Expanded(
@@ -321,13 +495,16 @@ class _AdminEarthquakeFormScreenState extends State<AdminEarthquakeFormScreen> {
                                   decoration: _inputDecoration(
                                     label: 'Kedalaman (km)',
                                     hint: '10',
-                                    icon: Icons.vertical_align_bottom_outlined,
+                                    icon: Icons
+                                        .vertical_align_bottom_outlined,
                                   ),
                                 ),
                               ),
                             ],
                           ),
+
                           const SizedBox(height: 14),
+
                           TextFormField(
                             controller: _dateTimeController,
                             validator: (v) =>
@@ -349,14 +526,18 @@ class _AdminEarthquakeFormScreenState extends State<AdminEarthquakeFormScreen> {
                         ],
                       ),
                     ),
+
                     const SizedBox(height: 16),
+
                     Container(
                       width: double.infinity,
                       padding: const EdgeInsets.all(16),
                       decoration: BoxDecoration(
                         color: AppTheme.white,
                         borderRadius: BorderRadius.circular(14),
-                        border: Border.all(color: Colors.grey.shade200),
+                        border: Border.all(
+                          color: Colors.grey.shade200,
+                        ),
                       ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -369,39 +550,51 @@ class _AdminEarthquakeFormScreenState extends State<AdminEarthquakeFormScreen> {
                               color: AppTheme.darkGrey,
                             ),
                           ),
+
                           const SizedBox(height: 16),
+
                           TextFormField(
                             controller: _descriptionController,
                             minLines: 3,
                             maxLines: 5,
-                            textCapitalization: TextCapitalization.sentences,
+                            textCapitalization:
+                                TextCapitalization.sentences,
                             validator: (v) =>
                                 _validateRequired(v, 'Deskripsi'),
                             decoration: _inputDecoration(
                               label: 'Deskripsi',
-                              hint: 'Jelaskan informasi gempa (simulasi)',
+                              hint:
+                                  'Jelaskan informasi gempa (simulasi)',
                               icon: Icons.description_outlined,
                               alignLabelWithHint: true,
                             ),
                           ),
+
                           const SizedBox(height: 14),
+
                           TextFormField(
                             controller: _impactController,
                             minLines: 3,
                             maxLines: 5,
-                            textCapitalization: TextCapitalization.sentences,
-                            validator: (v) => _validateRequired(v, 'Dampak'),
+                            textCapitalization:
+                                TextCapitalization.sentences,
+                            validator: (v) =>
+                                _validateRequired(v, 'Dampak'),
                             decoration: _inputDecoration(
                               label: 'Dampak',
-                              hint: 'Jelaskan dampak yang tercatat (simulasi)',
+                              hint:
+                                  'Jelaskan dampak yang tercatat (simulasi)',
                               icon: Icons.warning_amber_outlined,
                               alignLabelWithHint: true,
                             ),
                           ),
+
                           const SizedBox(height: 14),
+
                           TextFormField(
                             controller: _sourceController,
-                            textCapitalization: TextCapitalization.words,
+                            textCapitalization:
+                                TextCapitalization.words,
                             validator: (v) =>
                                 _validateRequired(v, 'Sumber informasi'),
                             decoration: _inputDecoration(
@@ -420,10 +613,13 @@ class _AdminEarthquakeFormScreenState extends State<AdminEarthquakeFormScreen> {
           ),
         ),
       ),
+
       bottomNavigationBar: Container(
         decoration: BoxDecoration(
           color: AppTheme.white,
-          border: Border(top: BorderSide(color: Colors.grey.shade200)),
+          border: Border(
+            top: BorderSide(color: Colors.grey.shade200),
+          ),
         ),
         child: SafeArea(
           child: Center(
@@ -442,7 +638,9 @@ class _AdminEarthquakeFormScreenState extends State<AdminEarthquakeFormScreen> {
                     onPressed: _save,
                     icon: const Icon(Icons.save_outlined),
                     label: Text(
-                      _isEditMode ? 'Simpan Perubahan' : 'Simpan Data',
+                      _isEditMode
+                          ? 'Simpan Perubahan'
+                          : 'Simpan Data',
                       style: const TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.bold,
