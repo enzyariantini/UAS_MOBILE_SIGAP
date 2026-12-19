@@ -1,4 +1,6 @@
+
 import 'package:flutter/material.dart';
+
 import '../../../core/theme/app_theme.dart';
 
 class RegisterScreen extends StatefulWidget {
@@ -10,6 +12,7 @@ class RegisterScreen extends StatefulWidget {
 
 class _RegisterScreenState extends State<RegisterScreen> {
   final _formKey = GlobalKey<FormState>();
+
   final TextEditingController fullNameController = TextEditingController();
   final TextEditingController emailController = TextEditingController();
   final TextEditingController phoneController = TextEditingController();
@@ -40,28 +43,36 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
   String? _validateEmail(String? value) {
     final trimmed = value?.trim() ?? '';
+
     if (trimmed.isEmpty) {
       return 'Email tidak boleh kosong.';
     }
+
     final emailRegex = RegExp(
       r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$',
     );
+
     if (!emailRegex.hasMatch(trimmed)) {
       return 'Format email tidak valid. Contoh: nama@email.com';
     }
+
     return null;
   }
 
   String? _validatePhone(String? value) {
     final trimmed = value?.trim() ?? '';
+
     if (trimmed.isEmpty) {
       return 'Nomor telepon tidak boleh kosong.';
     }
+
     final normalized = trimmed.replaceAll(RegExp(r'[\s-]'), '');
     final phoneRegex = RegExp(r'^(?:\+62|62|0)[0-9]{9,13}$');
+
     if (!phoneRegex.hasMatch(normalized)) {
-      return 'Format nomor telepon tidak valid. Contoh: 081234567890 atau +6281234567890';
+      return 'Format nomor telepon tidak valid.';
     }
+
     return null;
   }
 
@@ -69,9 +80,11 @@ class _RegisterScreenState extends State<RegisterScreen> {
     if (value == null || value.trim().isEmpty) {
       return 'Password tidak boleh kosong.';
     }
+
     if (value.length < 8) {
       return 'Password minimal 8 karakter.';
     }
+
     return null;
   }
 
@@ -79,9 +92,11 @@ class _RegisterScreenState extends State<RegisterScreen> {
     if (value == null || value.trim().isEmpty) {
       return 'Konfirmasi password tidak boleh kosong.';
     }
+
     if (value != passwordController.text) {
       return 'Konfirmasi password tidak sama dengan password.';
     }
+
     return null;
   }
 
@@ -92,16 +107,46 @@ class _RegisterScreenState extends State<RegisterScreen> {
   }) {
     return InputDecoration(
       labelText: label,
-      prefixIcon: Icon(icon),
+      prefixIcon: Icon(
+        icon,
+        color: AppTheme.mediumGrey,
+        size: 21,
+      ),
       suffixIcon: suffixIcon,
+      filled: true,
+      fillColor: AppTheme.lightGrey,
+      contentPadding: const EdgeInsets.symmetric(
+        horizontal: 16,
+        vertical: 16,
+      ),
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
+        borderSide: BorderSide.none,
+      ),
+      enabledBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(12),
+        borderSide: const BorderSide(
+          color: AppTheme.borderGrey,
+        ),
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
         borderSide: const BorderSide(
-          color: AppTheme.accentRed,
-          width: 2,
+          color: AppTheme.navy,
+          width: 1.5,
+        ),
+      ),
+      errorBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(12),
+        borderSide: const BorderSide(
+          color: AppTheme.error,
+        ),
+      ),
+      focusedErrorBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(12),
+        borderSide: const BorderSide(
+          color: AppTheme.error,
+          width: 1.5,
         ),
       ),
     );
@@ -127,25 +172,107 @@ class _RegisterScreenState extends State<RegisterScreen> {
     Navigator.pop(context);
   }
 
+  Widget _buildHeader() {
+    return Column(
+      children: [
+        Container(
+          width: 68,
+          height: 68,
+          decoration: BoxDecoration(
+            color: AppTheme.navy,
+            borderRadius: BorderRadius.circular(19),
+          ),
+          child: const Icon(
+            Icons.health_and_safety_outlined,
+            size: 39,
+            color: Colors.white,
+          ),
+        ),
+        const SizedBox(height: 12),
+        const Text(
+          'SIGAP',
+          style: TextStyle(
+            fontSize: 27,
+            fontWeight: FontWeight.w800,
+            color: AppTheme.navy,
+            letterSpacing: 3,
+          ),
+        ),
+        const SizedBox(height: 4),
+        const Text(
+          'Stay Alert, Stay Safe.',
+          style: TextStyle(
+            fontSize: 12.5,
+            color: AppTheme.mediumGrey,
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildField({
+    required String label,
+    required String hint,
+    required IconData icon,
+    required TextEditingController controller,
+    required String? Function(String?) validator,
+    TextInputType keyboardType = TextInputType.text,
+    TextCapitalization textCapitalization = TextCapitalization.none,
+    Widget? suffixIcon,
+    bool obscureText = false,
+    TextInputAction textInputAction = TextInputAction.next,
+  }) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          label,
+          style: const TextStyle(
+            fontSize: 12.5,
+            fontWeight: FontWeight.w600,
+            color: AppTheme.darkGrey,
+          ),
+        ),
+        const SizedBox(height: 8),
+        TextFormField(
+          controller: controller,
+          keyboardType: keyboardType,
+          textCapitalization: textCapitalization,
+          textInputAction: textInputAction,
+          obscureText: obscureText,
+          validator: validator,
+          decoration: _inputDecoration(
+            label: hint,
+            icon: icon,
+            suffixIcon: suffixIcon,
+          ),
+        ),
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppTheme.white,
+      backgroundColor: AppTheme.lightGrey,
       appBar: AppBar(
-        backgroundColor: AppTheme.white,
-        foregroundColor: AppTheme.primaryRed,
+        backgroundColor: AppTheme.lightGrey,
+        foregroundColor: AppTheme.navy,
         elevation: 0,
         scrolledUnderElevation: 0,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back),
-          tooltip: 'Kembali ke Login',
-          onPressed: () => Navigator.pop(context),
+        title: const Text(
+          'Daftar Akun',
+          style: TextStyle(
+            fontSize: 17,
+            fontWeight: FontWeight.bold,
+            color: AppTheme.navy,
+          ),
         ),
       ),
       body: SafeArea(
-        child: Center(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(20, 10, 20, 28),
+          child: Center(
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 480),
               child: Form(
@@ -154,189 +281,21 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     ? AutovalidateMode.onUserInteraction
                     : AutovalidateMode.disabled,
                 child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    const Icon(
-                      Icons.health_and_safety,
-                      size: 72,
-                      color: AppTheme.primaryRed,
-                    ),
-                    const SizedBox(height: 12),
-
-                    const Text(
-                      'SIGAP',
-                      style: TextStyle(
-                        fontSize: 28,
-                        fontWeight: FontWeight.bold,
-                        color: AppTheme.primaryRed,
-                        letterSpacing: 2,
-                      ),
-                    ),
-
-                    const SizedBox(height: 6),
-
-                    const Text(
-                      'Stay Alert, Stay Safe.',
-                      style: TextStyle(
-                        fontSize: 14,
-                        color: AppTheme.darkGrey,
-                      ),
-                    ),
-
-                    const SizedBox(height: 32),
-
-                    const Align(
-                      alignment: Alignment.centerLeft,
+                    _buildHeader(),
+                    const SizedBox(height: 25),
+                    _buildFormCard(),
+                    const SizedBox(height: 18),
+                    const Center(
                       child: Text(
-                        'Buat Akun Baru',
+                        'SIGAP • Sistem Informasi Gerak Aman dan Peduli',
+                        textAlign: TextAlign.center,
                         style: TextStyle(
-                          fontSize: 24,
-                          fontWeight: FontWeight.bold,
-                          color: AppTheme.darkGrey,
+                          fontSize: 10.5,
+                          color: AppTheme.mediumGrey,
                         ),
                       ),
-                    ),
-
-                    const SizedBox(height: 8),
-
-                    const Align(
-                      alignment: Alignment.centerLeft,
-                      child: Text(
-                        'Lengkapi data diri Anda untuk mendaftar.',
-                        style: TextStyle(
-                          fontSize: 14,
-                          color: Colors.grey,
-                        ),
-                      ),
-                    ),
-
-                    const SizedBox(height: 24),
-
-                    TextFormField(
-                      controller: fullNameController,
-                      keyboardType: TextInputType.name,
-                      textCapitalization: TextCapitalization.words,
-                      validator: _validateFullName,
-                      decoration: _inputDecoration(
-                        label: 'Nama Lengkap',
-                        icon: Icons.person_outline,
-                      ),
-                    ),
-
-                    const SizedBox(height: 16),
-
-                    TextFormField(
-                      controller: emailController,
-                      keyboardType: TextInputType.emailAddress,
-                      validator: _validateEmail,
-                      decoration: _inputDecoration(
-                        label: 'Email',
-                        icon: Icons.email_outlined,
-                      ),
-                    ),
-
-                    const SizedBox(height: 16),
-
-                    TextFormField(
-                      controller: phoneController,
-                      keyboardType: TextInputType.phone,
-                      validator: _validatePhone,
-                      decoration: _inputDecoration(
-                        label: 'Nomor Telepon',
-                        icon: Icons.phone_outlined,
-                      ),
-                    ),
-
-                    const SizedBox(height: 16),
-
-                    TextFormField(
-                      controller: passwordController,
-                      obscureText: !isPasswordVisible,
-                      validator: _validatePassword,
-                      decoration: _inputDecoration(
-                        label: 'Password',
-                        icon: Icons.lock_outline,
-                        suffixIcon: IconButton(
-                          icon: Icon(
-                            isPasswordVisible
-                                ? Icons.visibility
-                                : Icons.visibility_off,
-                          ),
-                          onPressed: () {
-                            setState(() {
-                              isPasswordVisible = !isPasswordVisible;
-                            });
-                          },
-                        ),
-                      ),
-                    ),
-
-                    const SizedBox(height: 16),
-
-                    TextFormField(
-                      controller: confirmPasswordController,
-                      obscureText: !isConfirmPasswordVisible,
-                      validator: _validateConfirmPassword,
-                      decoration: _inputDecoration(
-                        label: 'Konfirmasi Password',
-                        icon: Icons.lock_outline,
-                        suffixIcon: IconButton(
-                          icon: Icon(
-                            isConfirmPasswordVisible
-                                ? Icons.visibility
-                                : Icons.visibility_off,
-                          ),
-                          onPressed: () {
-                            setState(() {
-                              isConfirmPasswordVisible =
-                                  !isConfirmPasswordVisible;
-                            });
-                          },
-                        ),
-                      ),
-                    ),
-
-                    const SizedBox(height: 28),
-
-                    SizedBox(
-                      width: double.infinity,
-                      height: 50,
-                      child: ElevatedButton(
-                        onPressed: _register,
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: AppTheme.primaryRed,
-                          foregroundColor: AppTheme.white,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                        ),
-                        child: const Text(
-                          'DAFTAR',
-                          style: TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                      ),
-                    ),
-
-                    const SizedBox(height: 16),
-
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        const Text('Sudah punya akun? '),
-                        TextButton(
-                          onPressed: () => Navigator.pop(context),
-                          child: const Text(
-                            'Kembali ke Login',
-                            style: TextStyle(
-                              color: AppTheme.accentRed,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                        ),
-                      ],
                     ),
                   ],
                 ),
@@ -344,6 +303,185 @@ class _RegisterScreenState extends State<RegisterScreen> {
             ),
           ),
         ),
+      ),
+    );
+  }
+
+  Widget _buildFormCard() {
+    return Container(
+      padding: const EdgeInsets.all(21),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(19),
+        border: Border.all(
+          color: AppTheme.borderGrey,
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const Text(
+            'Buat Akun Baru',
+            style: TextStyle(
+              fontSize: 22,
+              fontWeight: FontWeight.bold,
+              color: AppTheme.navy,
+            ),
+          ),
+          const SizedBox(height: 7),
+          const Text(
+            'Lengkapi data diri Anda untuk mulai menggunakan SIGAP.',
+            style: TextStyle(
+              fontSize: 12.5,
+              height: 1.5,
+              color: AppTheme.mediumGrey,
+            ),
+          ),
+          const SizedBox(height: 23),
+
+          _buildField(
+            label: 'Nama Lengkap',
+            hint: 'Masukkan nama lengkap',
+            icon: Icons.person_outline,
+            controller: fullNameController,
+            validator: _validateFullName,
+            keyboardType: TextInputType.name,
+            textCapitalization: TextCapitalization.words,
+          ),
+          const SizedBox(height: 17),
+
+          _buildField(
+            label: 'Email',
+            hint: 'nama@email.com',
+            icon: Icons.email_outlined,
+            controller: emailController,
+            validator: _validateEmail,
+            keyboardType: TextInputType.emailAddress,
+          ),
+          const SizedBox(height: 17),
+
+          _buildField(
+            label: 'Nomor Telepon',
+            hint: '08xxxxxxxxxx',
+            icon: Icons.phone_outlined,
+            controller: phoneController,
+            validator: _validatePhone,
+            keyboardType: TextInputType.phone,
+          ),
+          const SizedBox(height: 17),
+
+          _buildField(
+            label: 'Password',
+            hint: 'Minimal 8 karakter',
+            icon: Icons.lock_outline,
+            controller: passwordController,
+            validator: _validatePassword,
+            obscureText: !isPasswordVisible,
+            suffixIcon: IconButton(
+              onPressed: () {
+                setState(() {
+                  isPasswordVisible = !isPasswordVisible;
+                });
+              },
+              icon: Icon(
+                isPasswordVisible
+                    ? Icons.visibility_outlined
+                    : Icons.visibility_off_outlined,
+                color: AppTheme.mediumGrey,
+                size: 21,
+              ),
+            ),
+          ),
+          const SizedBox(height: 17),
+
+          _buildField(
+            label: 'Konfirmasi Password',
+            hint: 'Ulangi password',
+            icon: Icons.lock_outline,
+            controller: confirmPasswordController,
+            validator: _validateConfirmPassword,
+            obscureText: !isConfirmPasswordVisible,
+            textInputAction: TextInputAction.done,
+            suffixIcon: IconButton(
+              onPressed: () {
+                setState(() {
+                  isConfirmPasswordVisible =
+                      !isConfirmPasswordVisible;
+                });
+              },
+              icon: Icon(
+                isConfirmPasswordVisible
+                    ? Icons.visibility_outlined
+                    : Icons.visibility_off_outlined,
+                color: AppTheme.mediumGrey,
+                size: 21,
+              ),
+            ),
+          ),
+
+          const SizedBox(height: 25),
+
+          SizedBox(
+            height: 49,
+            child: ElevatedButton(
+              onPressed: _register,
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppTheme.primaryRed,
+                foregroundColor: Colors.white,
+                elevation: 0,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
+              ),
+              child: const Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Text(
+                    'DAFTAR SEKARANG',
+                    style: TextStyle(
+                      fontSize: 13.5,
+                      fontWeight: FontWeight.bold,
+                      letterSpacing: 0.5,
+                    ),
+                  ),
+                  SizedBox(width: 8),
+                  Icon(Icons.arrow_forward_rounded, size: 18),
+                ],
+              ),
+            ),
+          ),
+
+          const SizedBox(height: 15),
+
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              const Flexible(
+                child: Text(
+                  'Sudah punya akun?',
+                  style: TextStyle(
+                    fontSize: 12.5,
+                    color: AppTheme.mediumGrey,
+                  ),
+                ),
+              ),
+              TextButton(
+                onPressed: () => Navigator.pop(context),
+                style: TextButton.styleFrom(
+                  foregroundColor: AppTheme.primaryRed,
+                  padding: const EdgeInsets.symmetric(horizontal: 7),
+                ),
+                child: const Text(
+                  'Masuk',
+                  style: TextStyle(
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ],
       ),
     );
   }

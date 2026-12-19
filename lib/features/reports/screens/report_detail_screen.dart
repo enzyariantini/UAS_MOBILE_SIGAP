@@ -1,9 +1,9 @@
+
 import 'package:flutter/material.dart';
+
 import '../../../core/theme/app_theme.dart';
 
 class ReportDetailScreen extends StatelessWidget {
-  // Parameter memiliki nilai contoh sementara (dummy) agar halaman tetap dapat
-  // ditampilkan langsung sebelum dihubungkan dengan Riwayat Laporan.
   const ReportDetailScreen({
     super.key,
     this.reporterName = 'Budi Santoso',
@@ -26,48 +26,58 @@ class ReportDetailScreen extends StatelessWidget {
     switch (value) {
       case 'Menunggu Verifikasi':
         return const _DetailStatusStyle(
-          backgroundColor: Color(0xFFFFF3E0),
-          foregroundColor: Color(0xFFE65100),
-          icon: Icons.hourglass_top_outlined,
+          backgroundColor: Color(0xFFFFF4E5),
+          foregroundColor: Color(0xFFB76E00),
+          icon: Icons.hourglass_top_rounded,
         );
+
       case 'Diproses':
         return const _DetailStatusStyle(
-          backgroundColor: Color(0xFFE3F2FD),
-          foregroundColor: Color(0xFF1565C0),
-          icon: Icons.sync_outlined,
+          backgroundColor: Color(0xFFEAF1FA),
+          foregroundColor: Color(0xFF315D91),
+          icon: Icons.sync_rounded,
         );
+
       case 'Selesai':
         return const _DetailStatusStyle(
-          backgroundColor: Color(0xFFE8F5E9),
-          foregroundColor: Color(0xFF2E7D32),
-          icon: Icons.check_circle_outline,
+          backgroundColor: Color(0xFFE8F5EE),
+          foregroundColor: Color(0xFF25845A),
+          icon: Icons.check_circle_outline_rounded,
         );
+
       default:
         return const _DetailStatusStyle(
           backgroundColor: Color(0xFFFFEBEE),
           foregroundColor: AppTheme.primaryRed,
-          icon: Icons.info_outline,
+          icon: Icons.info_outline_rounded,
         );
     }
   }
 
   Widget _buildStatusBadge(_DetailStatusStyle style) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+      padding: const EdgeInsets.symmetric(
+        horizontal: 12,
+        vertical: 8,
+      ),
       decoration: BoxDecoration(
         color: style.backgroundColor,
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(30),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(style.icon, size: 16, color: style.foregroundColor),
-          const SizedBox(width: 6),
+          Icon(
+            style.icon,
+            size: 15,
+            color: style.foregroundColor,
+          ),
+          const SizedBox(width: 7),
           Text(
             status,
             style: TextStyle(
               fontSize: 12,
-              fontWeight: FontWeight.w600,
+              fontWeight: FontWeight.w700,
               color: style.foregroundColor,
             ),
           ),
@@ -76,22 +86,61 @@ class ReportDetailScreen extends StatelessWidget {
     );
   }
 
+  Widget _buildSectionTitle({
+    required IconData icon,
+    required String title,
+  }) {
+    return Row(
+      children: [
+        Container(
+          width: 34,
+          height: 34,
+          decoration: BoxDecoration(
+            color: AppTheme.primaryRed.withValues(alpha: 0.08),
+            borderRadius: BorderRadius.circular(10),
+          ),
+          child: Icon(
+            icon,
+            size: 18,
+            color: AppTheme.primaryRed,
+          ),
+        ),
+        const SizedBox(width: 10),
+        Expanded(
+          child: Text(
+            title,
+            style: const TextStyle(
+              fontSize: 15,
+              fontWeight: FontWeight.bold,
+              color: AppTheme.navy,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
   Widget _buildInfoRow({
     required IconData icon,
     required String label,
     required String value,
-    Color iconColor = AppTheme.primaryRed,
+    Color iconColor = AppTheme.mediumGrey,
   }) {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Container(
-          padding: const EdgeInsets.all(9),
+          width: 36,
+          height: 36,
           decoration: BoxDecoration(
             color: AppTheme.lightGrey,
             borderRadius: BorderRadius.circular(10),
           ),
-          child: Icon(icon, size: 20, color: iconColor),
+          child: Icon(
+            icon,
+            size: 18,
+            color: iconColor,
+          ),
         ),
         const SizedBox(width: 12),
         Expanded(
@@ -101,24 +150,173 @@ class ReportDetailScreen extends StatelessWidget {
               Text(
                 label,
                 style: const TextStyle(
-                  fontSize: 12,
-                  color: Colors.grey,
+                  fontSize: 11,
+                  color: AppTheme.mediumGrey,
+                  fontWeight: FontWeight.w500,
                 ),
               ),
-              const SizedBox(height: 3),
+              const SizedBox(height: 4),
               Text(
                 value,
                 style: const TextStyle(
-                  fontSize: 14,
+                  fontSize: 13,
+                  height: 1.5,
                   fontWeight: FontWeight.w600,
                   color: AppTheme.darkGrey,
-                  height: 1.4,
                 ),
               ),
             ],
           ),
         ),
       ],
+    );
+  }
+
+  Widget _buildCard({
+    required Widget child,
+  }) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(17),
+      decoration: BoxDecoration(
+        color: AppTheme.white,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(
+          color: AppTheme.borderGrey,
+        ),
+      ),
+      child: child,
+    );
+  }
+
+  Widget _buildStatusCard(_DetailStatusStyle style) {
+    return _buildCard(
+      child: Row(
+        children: [
+          Container(
+            width: 46,
+            height: 46,
+            decoration: BoxDecoration(
+              color: AppTheme.navy.withValues(alpha: 0.07),
+              borderRadius: BorderRadius.circular(13),
+            ),
+            child: const Icon(
+              Icons.assignment_turned_in_outlined,
+              color: AppTheme.navy,
+              size: 23,
+            ),
+          ),
+          const SizedBox(width: 13),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  'Status Penanganan',
+                  style: TextStyle(
+                    fontSize: 11,
+                    color: AppTheme.mediumGrey,
+                  ),
+                ),
+                const SizedBox(height: 7),
+                _buildStatusBadge(style),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildReportInformation(_DetailStatusStyle style) {
+    return _buildCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _buildSectionTitle(
+            icon: Icons.receipt_long_outlined,
+            title: 'Informasi Laporan',
+          ),
+
+          const SizedBox(height: 20),
+
+          _buildInfoRow(
+            icon: Icons.person_outline_rounded,
+            label: 'Nama Pelapor',
+            value: reporterName,
+            iconColor: AppTheme.navy,
+          ),
+
+          const SizedBox(height: 17),
+
+          _buildInfoRow(
+            icon: Icons.location_on_outlined,
+            label: 'Lokasi Kejadian',
+            value: location,
+            iconColor: AppTheme.primaryRed,
+          ),
+
+          const SizedBox(height: 17),
+
+          _buildInfoRow(
+            icon: Icons.calendar_today_outlined,
+            label: 'Tanggal dan Waktu Kejadian',
+            value: dateTime,
+            iconColor: AppTheme.navy,
+          ),
+
+          const SizedBox(height: 17),
+
+          _buildInfoRow(
+            icon: Icons.warning_amber_rounded,
+            label: 'Kondisi Kerusakan',
+            value: condition,
+            iconColor: AppTheme.warning,
+          ),
+
+          const SizedBox(height: 17),
+
+          _buildInfoRow(
+            icon: style.icon,
+            label: 'Status Laporan',
+            value: status,
+            iconColor: style.foregroundColor,
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildDescriptionCard() {
+    return _buildCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _buildSectionTitle(
+            icon: Icons.description_outlined,
+            title: 'Deskripsi Laporan',
+          ),
+
+          const SizedBox(height: 17),
+
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(14),
+            decoration: BoxDecoration(
+              color: AppTheme.lightGrey,
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Text(
+              description,
+              style: const TextStyle(
+                fontSize: 13,
+                height: 1.7,
+                color: AppTheme.darkGrey,
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 
@@ -129,9 +327,17 @@ class ReportDetailScreen extends StatelessWidget {
     return Scaffold(
       backgroundColor: AppTheme.lightGrey,
       appBar: AppBar(
+        backgroundColor: AppTheme.white,
+        foregroundColor: AppTheme.navy,
+        elevation: 0,
+        centerTitle: false,
         title: const Text(
           'Detail Laporan',
-          style: TextStyle(fontWeight: FontWeight.bold),
+          style: TextStyle(
+            fontSize: 18,
+            fontWeight: FontWeight.bold,
+            color: AppTheme.navy,
+          ),
         ),
       ),
       body: SafeArea(
@@ -139,142 +345,22 @@ class ReportDetailScreen extends StatelessWidget {
           child: SingleChildScrollView(
             padding: const EdgeInsets.all(20),
             child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 600),
+              constraints: const BoxConstraints(
+                maxWidth: 600,
+              ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Container(
-                    width: double.infinity,
-                    padding: const EdgeInsets.all(16),
-                    decoration: BoxDecoration(
-                      color: AppTheme.white,
-                      borderRadius: BorderRadius.circular(14),
-                      border: Border.all(color: Colors.grey.shade200),
-                    ),
-                    child: Row(
-                      children: [
-                        Container(
-                          padding: const EdgeInsets.all(10),
-                          decoration: const BoxDecoration(
-                            color: Color(0xFFFFEBEE),
-                            shape: BoxShape.circle,
-                          ),
-                          child: const Icon(
-                            Icons.assignment_outlined,
-                            color: AppTheme.primaryRed,
-                            size: 24,
-                          ),
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              const Text(
-                                'Status Laporan',
-                                style: TextStyle(
-                                  fontSize: 12,
-                                  color: Colors.grey,
-                                ),
-                              ),
-                              const SizedBox(height: 6),
-                              _buildStatusBadge(statusStyle),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 16),
+                  _buildStatusCard(statusStyle),
 
-                  Container(
-                    width: double.infinity,
-                    padding: const EdgeInsets.all(16),
-                    decoration: BoxDecoration(
-                      color: AppTheme.white,
-                      borderRadius: BorderRadius.circular(14),
-                      border: Border.all(color: Colors.grey.shade200),
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const Text(
-                          'Informasi Laporan',
-                          style: TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.bold,
-                            color: AppTheme.darkGrey,
-                          ),
-                        ),
-                        const Divider(height: 24),
-                        _buildInfoRow(
-                          icon: Icons.person_outline,
-                          label: 'Nama Pelapor',
-                          value: reporterName,
-                          iconColor: AppTheme.primaryRed,
-                        ),
-                        const SizedBox(height: 16),
-                        _buildInfoRow(
-                          icon: Icons.location_on_outlined,
-                          label: 'Lokasi Kejadian',
-                          value: location,
-                          iconColor: AppTheme.primaryRed,
-                        ),
-                        const SizedBox(height: 16),
-                        _buildInfoRow(
-                          icon: Icons.calendar_today_outlined,
-                          label: 'Tanggal dan Waktu Kejadian',
-                          value: dateTime,
-                          iconColor: AppTheme.accentRed,
-                        ),
-                        const SizedBox(height: 16),
-                        _buildInfoRow(
-                          icon: Icons.warning_amber_outlined,
-                          label: 'Kondisi Kerusakan',
-                          value: condition,
-                          iconColor: Colors.deepOrange,
-                        ),
-                        const SizedBox(height: 16),
-                        _buildInfoRow(
-                          icon: statusStyle.icon,
-                          label: 'Status Laporan',
-                          value: status,
-                          iconColor: statusStyle.foregroundColor,
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: 15),
 
-                  Container(
-                    width: double.infinity,
-                    padding: const EdgeInsets.all(16),
-                    decoration: BoxDecoration(
-                      color: AppTheme.white,
-                      borderRadius: BorderRadius.circular(14),
-                      border: Border.all(color: Colors.grey.shade200),
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const Text(
-                          'Deskripsi Laporan',
-                          style: TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.bold,
-                            color: AppTheme.darkGrey,
-                          ),
-                        ),
-                        const Divider(height: 24),
-                        _buildInfoRow(
-                          icon: Icons.description_outlined,
-                          label: 'Keterangan Kondisi di Lokasi',
-                          value: description,
-                          iconColor: AppTheme.darkGrey,
-                        ),
-                      ],
-                    ),
-                  ),
+                  _buildReportInformation(statusStyle),
+
+                  const SizedBox(height: 15),
+
+                  _buildDescriptionCard(),
+
                   const SizedBox(height: 24),
 
                   SizedBox(
@@ -282,17 +368,21 @@ class ReportDetailScreen extends StatelessWidget {
                     height: 50,
                     child: ElevatedButton.icon(
                       onPressed: () => Navigator.maybePop(context),
-                      icon: const Icon(Icons.arrow_back),
+                      icon: const Icon(
+                        Icons.arrow_back_rounded,
+                        size: 19,
+                      ),
                       label: const Text(
-                        'Kembali',
+                        'Kembali ke Riwayat Laporan',
                         style: TextStyle(
-                          fontSize: 16,
+                          fontSize: 14,
                           fontWeight: FontWeight.bold,
                         ),
                       ),
                       style: ElevatedButton.styleFrom(
                         backgroundColor: AppTheme.primaryRed,
                         foregroundColor: AppTheme.white,
+                        elevation: 0,
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(12),
                         ),

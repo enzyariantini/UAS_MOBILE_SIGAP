@@ -14,30 +14,30 @@ class ReportHistoryScreen extends StatelessWidget {
     switch (status) {
       case 'Menunggu Verifikasi':
         return const _StatusStyle(
-          backgroundColor: Color(0xFFFFF3E0),
-          foregroundColor: Color(0xFFE65100),
-          icon: Icons.hourglass_top_outlined,
+          backgroundColor: Color(0xFFFFF4E5),
+          foregroundColor: Color(0xFFB76E00),
+          icon: Icons.hourglass_top_rounded,
         );
 
       case 'Diproses':
         return const _StatusStyle(
-          backgroundColor: Color(0xFFE3F2FD),
-          foregroundColor: Color(0xFF1565C0),
-          icon: Icons.sync_outlined,
+          backgroundColor: Color(0xFFEAF1FA),
+          foregroundColor: Color(0xFF315D91),
+          icon: Icons.sync_rounded,
         );
 
       case 'Selesai':
         return const _StatusStyle(
-          backgroundColor: Color(0xFFE8F5E9),
-          foregroundColor: Color(0xFF2E7D32),
-          icon: Icons.check_circle_outline,
+          backgroundColor: Color(0xFFE8F5EE),
+          foregroundColor: Color(0xFF25845A),
+          icon: Icons.check_circle_outline_rounded,
         );
 
       default:
         return const _StatusStyle(
           backgroundColor: Color(0xFFFFEBEE),
           foregroundColor: AppTheme.primaryRed,
-          icon: Icons.info_outline,
+          icon: Icons.info_outline_rounded,
         );
     }
   }
@@ -61,34 +61,35 @@ class ReportHistoryScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildStatusBadge(
-    String status,
-    _StatusStyle style,
-  ) {
+  Widget _buildStatusBadge(String status) {
+    final style = _getStatusStyle(status);
+
     return Container(
       padding: const EdgeInsets.symmetric(
-        horizontal: 10,
-        vertical: 6,
+        horizontal: 11,
+        vertical: 7,
       ),
       decoration: BoxDecoration(
         color: style.backgroundColor,
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(30),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           Icon(
             style.icon,
-            size: 15,
+            size: 14,
             color: style.foregroundColor,
           ),
-          const SizedBox(width: 5),
-          Text(
-            status,
-            style: TextStyle(
-              fontSize: 12,
-              fontWeight: FontWeight.w600,
-              color: style.foregroundColor,
+          const SizedBox(width: 6),
+          Flexible(
+            child: Text(
+              status,
+              style: TextStyle(
+                fontSize: 11,
+                fontWeight: FontWeight.w700,
+                color: style.foregroundColor,
+              ),
             ),
           ),
         ],
@@ -99,7 +100,7 @@ class ReportHistoryScreen extends StatelessWidget {
   Widget _buildInfoRow({
     required IconData icon,
     required String text,
-    Color iconColor = Colors.grey,
+    Color iconColor = AppTheme.mediumGrey,
     Color textColor = AppTheme.darkGrey,
     FontWeight fontWeight = FontWeight.normal,
   }) {
@@ -108,15 +109,16 @@ class ReportHistoryScreen extends StatelessWidget {
       children: [
         Icon(
           icon,
-          size: 18,
+          size: 17,
           color: iconColor,
         ),
-        const SizedBox(width: 8),
+        const SizedBox(width: 9),
         Expanded(
           child: Text(
             text,
             style: TextStyle(
-              fontSize: 14,
+              fontSize: 13,
+              height: 1.4,
               color: textColor,
               fontWeight: fontWeight,
             ),
@@ -126,24 +128,106 @@ class ReportHistoryScreen extends StatelessWidget {
     );
   }
 
+  Widget _buildHeader(int reportCount) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: AppTheme.navy,
+        borderRadius: BorderRadius.circular(18),
+      ),
+      child: Row(
+        children: [
+          Container(
+            width: 48,
+            height: 48,
+            decoration: BoxDecoration(
+              color: Colors.white.withValues(alpha: 0.12),
+              borderRadius: BorderRadius.circular(14),
+            ),
+            child: const Icon(
+              Icons.history_rounded,
+              color: Colors.white,
+              size: 25,
+            ),
+          ),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  'Riwayat Laporan',
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 17,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  'Pantau laporan kondisi pascagempa Anda.',
+                  style: TextStyle(
+                    color: Colors.white.withValues(alpha: 0.75),
+                    fontSize: 12,
+                    height: 1.4,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 8),
+          Container(
+            padding: const EdgeInsets.symmetric(
+              horizontal: 11,
+              vertical: 8,
+            ),
+            decoration: BoxDecoration(
+              color: Colors.white.withValues(alpha: 0.12),
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Column(
+              children: [
+                Text(
+                  '$reportCount',
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 19,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                Text(
+                  'Laporan',
+                  style: TextStyle(
+                    color: Colors.white.withValues(alpha: 0.75),
+                    fontSize: 10,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   Widget _buildReportCard(
     BuildContext context,
     ReportModel report,
+    int index,
   ) {
-    final statusStyle = _getStatusStyle(report.status);
-
     return Material(
       color: AppTheme.white,
-      borderRadius: BorderRadius.circular(14),
+      borderRadius: BorderRadius.circular(16),
       child: InkWell(
         onTap: () => _showReportDetail(context, report),
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(16),
         child: Container(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.all(17),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(14),
+            borderRadius: BorderRadius.circular(16),
             border: Border.all(
-              color: Colors.grey.shade200,
+              color: AppTheme.borderGrey,
             ),
           ),
           child: Column(
@@ -151,70 +235,97 @@ class ReportHistoryScreen extends StatelessWidget {
             children: [
               Row(
                 children: [
+                  Container(
+                    width: 37,
+                    height: 37,
+                    decoration: BoxDecoration(
+                      color: AppTheme.primaryRed.withValues(
+                        alpha: 0.08,
+                      ),
+                      borderRadius: BorderRadius.circular(11),
+                    ),
+                    child: const Icon(
+                      Icons.location_on_outlined,
+                      color: AppTheme.primaryRed,
+                      size: 20,
+                    ),
+                  ),
+                  const SizedBox(width: 11),
                   Expanded(
-                    child: _buildInfoRow(
-                      icon: Icons.location_on_outlined,
-                      text: report.location,
-                      iconColor: AppTheme.primaryRed,
-                      fontWeight: FontWeight.bold,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Text(
+                          'Lokasi Kejadian',
+                          style: TextStyle(
+                            fontSize: 11,
+                            color: AppTheme.mediumGrey,
+                          ),
+                        ),
+                        const SizedBox(height: 3),
+                        Text(
+                          report.location,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.bold,
+                            color: AppTheme.navy,
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                   const Icon(
-                    Icons.chevron_right,
-                    color: Colors.grey,
-                    size: 20,
+                    Icons.chevron_right_rounded,
+                    color: AppTheme.mediumGrey,
+                    size: 22,
                   ),
                 ],
               ),
 
-              const SizedBox(height: 12),
+              const SizedBox(height: 17),
+              const Divider(
+                color: AppTheme.borderGrey,
+                height: 1,
+              ),
+              const SizedBox(height: 15),
 
               _buildInfoRow(
-                icon: Icons.person_outline,
+                icon: Icons.person_outline_rounded,
                 text: report.reporterName,
               ),
 
-              const SizedBox(height: 8),
+              const SizedBox(height: 11),
 
               _buildInfoRow(
                 icon: Icons.calendar_today_outlined,
                 text: report.dateTime,
-                iconColor: AppTheme.accentRed,
-                textColor: Colors.grey.shade700,
               ),
 
-              const SizedBox(height: 8),
+              const SizedBox(height: 11),
 
               _buildInfoRow(
-                icon: Icons.warning_amber_outlined,
+                icon: Icons.warning_amber_rounded,
                 text: report.condition,
-                iconColor: Colors.deepOrange,
+                iconColor: AppTheme.warning,
               ),
 
-              const SizedBox(height: 12),
+              const SizedBox(height: 16),
 
               Row(
-                crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
-                  const Icon(
-                    Icons.assignment_turned_in_outlined,
-                    size: 16,
-                    color: Colors.grey,
-                  ),
-                  const SizedBox(width: 6),
                   const Text(
-                    'Status:',
+                    'Status laporan',
                     style: TextStyle(
-                      fontSize: 12,
-                      color: Colors.grey,
+                      color: AppTheme.mediumGrey,
+                      fontSize: 11,
+                      fontWeight: FontWeight.w500,
                     ),
                   ),
-                  const SizedBox(width: 8),
+                  const Spacer(),
                   Flexible(
-                    child: _buildStatusBadge(
-                      report.status,
-                      statusStyle,
-                    ),
+                    child: _buildStatusBadge(report.status),
                   ),
                 ],
               ),
@@ -229,61 +340,65 @@ class ReportHistoryScreen extends StatelessWidget {
     return Center(
       child: SingleChildScrollView(
         padding: const EdgeInsets.all(24),
-        child: ConstrainedBox(
+        child: Container(
+          width: double.infinity,
           constraints: const BoxConstraints(
             maxWidth: 420,
           ),
-          child: Container(
-            width: double.infinity,
-            padding: const EdgeInsets.symmetric(
-              horizontal: 24,
-              vertical: 36,
+          padding: const EdgeInsets.symmetric(
+            horizontal: 25,
+            vertical: 35,
+          ),
+          decoration: BoxDecoration(
+            color: AppTheme.white,
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(
+              color: AppTheme.borderGrey,
             ),
-            decoration: BoxDecoration(
-              color: AppTheme.white,
-              borderRadius: BorderRadius.circular(16),
-            ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Container(
-                  padding: const EdgeInsets.all(18),
-                  decoration: const BoxDecoration(
-                    color: Color(0xFFFFEBEE),
-                    shape: BoxShape.circle,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 82,
+                height: 82,
+                decoration: BoxDecoration(
+                  color: AppTheme.primaryRed.withValues(
+                    alpha: 0.08,
                   ),
-                  child: const Icon(
-                    Icons.history_outlined,
-                    size: 52,
-                    color: AppTheme.primaryRed,
-                  ),
+                  shape: BoxShape.circle,
                 ),
-
-                const SizedBox(height: 18),
-
-                const Text(
-                  'Belum Ada Riwayat Laporan',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold,
-                    color: AppTheme.darkGrey,
-                  ),
+                child: const Icon(
+                  Icons.folder_open_outlined,
+                  size: 39,
+                  color: AppTheme.primaryRed,
                 ),
+              ),
 
-                const SizedBox(height: 8),
+              const SizedBox(height: 20),
 
-                const Text(
-                  'Laporan gempa yang pernah Anda kirim akan tampil di halaman ini beserta status penanganannya.',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    fontSize: 14,
-                    color: Colors.grey,
-                    height: 1.5,
-                  ),
+              const Text(
+                'Belum Ada Riwayat Laporan',
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: 17,
+                  fontWeight: FontWeight.bold,
+                  color: AppTheme.navy,
                 ),
-              ],
-            ),
+              ),
+
+              const SizedBox(height: 9),
+
+              const Text(
+                'Laporan kondisi pascagempa yang Anda kirim akan ditampilkan di halaman ini beserta status penanganannya.',
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: 13,
+                  height: 1.6,
+                  color: AppTheme.mediumGrey,
+                ),
+              ),
+            ],
           ),
         ),
       ),
@@ -297,10 +412,16 @@ class ReportHistoryScreen extends StatelessWidget {
     return Scaffold(
       backgroundColor: AppTheme.lightGrey,
       appBar: AppBar(
+        backgroundColor: AppTheme.white,
+        foregroundColor: AppTheme.navy,
+        elevation: 0,
+        centerTitle: false,
         title: const Text(
           'Riwayat Laporan',
           style: TextStyle(
+            fontSize: 18,
             fontWeight: FontWeight.bold,
+            color: AppTheme.navy,
           ),
         ),
       ),
@@ -312,18 +433,49 @@ class ReportHistoryScreen extends StatelessWidget {
                   constraints: const BoxConstraints(
                     maxWidth: 600,
                   ),
-                  child: ListView.separated(
+                  child: ListView(
                     padding: const EdgeInsets.all(20),
-                    itemCount: reports.length,
-                    separatorBuilder: (context, index) {
-                      return const SizedBox(height: 12);
-                    },
-                    itemBuilder: (context, index) {
-                      return _buildReportCard(
-                        context,
-                        reports[index],
-                      );
-                    },
+                    children: [
+                      _buildHeader(reports.length),
+                      const SizedBox(height: 22),
+
+                      const Text(
+                        'Daftar Laporan',
+                        style: TextStyle(
+                          color: AppTheme.navy,
+                          fontSize: 16,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+
+                      const SizedBox(height: 5),
+
+                      const Text(
+                        'Pilih laporan untuk melihat informasi lebih lanjut.',
+                        style: TextStyle(
+                          color: AppTheme.mediumGrey,
+                          fontSize: 12,
+                        ),
+                      ),
+
+                      const SizedBox(height: 14),
+
+                      ...List.generate(
+                        reports.length,
+                        (index) => Padding(
+                          padding: EdgeInsets.only(
+                            bottom: index == reports.length - 1
+                                ? 0
+                                : 13,
+                          ),
+                          child: _buildReportCard(
+                            context,
+                            reports[index],
+                            index,
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ),

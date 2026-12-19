@@ -1,3 +1,4 @@
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -17,7 +18,7 @@ class _EarthquakeListScreenState extends State<EarthquakeListScreen> {
   @override
   void initState() {
     super.initState();
-    // Muat data setelah frame pertama agar notifyListeners() aman dipanggil.
+
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       context.read<EarthquakeProvider>().loadEarthquakes();
@@ -48,10 +49,7 @@ class _EarthquakeListScreenState extends State<EarthquakeListScreen> {
     return Scaffold(
       backgroundColor: AppTheme.lightGrey,
       appBar: AppBar(
-        title: const Text(
-          'Informasi Gempa',
-          style: TextStyle(fontWeight: FontWeight.bold),
-        ),
+        title: const Text('Informasi Gempa'),
         actions: [
           IconButton(
             tooltip: 'Muat ulang',
@@ -75,11 +73,13 @@ class _EarthquakeListScreenState extends State<EarthquakeListScreen> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            CircularProgressIndicator(color: AppTheme.primaryRed),
-            SizedBox(height: 12),
+            CircularProgressIndicator(
+              color: AppTheme.primaryRed,
+            ),
+            SizedBox(height: 14),
             Text(
               'Memuat informasi gempa...',
-              style: TextStyle(color: AppTheme.darkGrey),
+              style: TextStyle(color: AppTheme.mediumGrey),
             ),
           ],
         ),
@@ -88,7 +88,7 @@ class _EarthquakeListScreenState extends State<EarthquakeListScreen> {
 
     if (provider.errorMessage != null && earthquakes.isEmpty) {
       return _StateMessageCard(
-        icon: Icons.error_outline,
+        icon: Icons.cloud_off_outlined,
         title: 'Gagal Memuat Data',
         message: provider.errorMessage!,
         buttonLabel: 'Coba Lagi',
@@ -100,7 +100,7 @@ class _EarthquakeListScreenState extends State<EarthquakeListScreen> {
       return _StateMessageCard(
         icon: Icons.public_off_outlined,
         title: 'Belum Ada Informasi Gempa',
-        message: 'Saat ini belum ada data kejadian gempa yang tersedia.',
+        message: 'Belum tersedia data kejadian gempa untuk ditampilkan.',
         buttonLabel: 'Muat Ulang',
         onPressed: _onRefresh,
       );
@@ -114,37 +114,136 @@ class _EarthquakeListScreenState extends State<EarthquakeListScreen> {
           constraints: const BoxConstraints(maxWidth: 680),
           child: ListView(
             physics: const AlwaysScrollableScrollPhysics(),
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
             children: [
+              _buildPageHeader(earthquakes.length),
+
               if (provider.errorMessage != null) ...[
+                const SizedBox(height: 14),
                 _ErrorBanner(
                   message: provider.errorMessage!,
                   onRetry: _onRefresh,
                 ),
-                const SizedBox(height: 12),
               ],
-              if (provider.isLoading)
-                const Padding(
-                  padding: EdgeInsets.only(bottom: 12),
-                  child: LinearProgressIndicator(color: AppTheme.primaryRed),
+
+              if (provider.isLoading) ...[
+                const SizedBox(height: 12),
+                const LinearProgressIndicator(
+                  color: AppTheme.primaryRed,
                 ),
+              ],
+
+              const SizedBox(height: 20),
+
+              Row(
+                children: [
+                  const Expanded(
+                    child: Text(
+                      'Riwayat Kejadian',
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w700,
+                        color: AppTheme.navy,
+                      ),
+                    ),
+                  ),
+                  Text(
+                    '${earthquakes.length} data',
+                    style: const TextStyle(
+                      fontSize: 12,
+                      color: AppTheme.mediumGrey,
+                    ),
+                  ),
+                ],
+              ),
+
+              const SizedBox(height: 5),
+
               const Text(
-                'Urutan terbaru ditampilkan di bagian atas.',
+                'Pilih salah satu kejadian untuk melihat informasi lengkap.',
                 style: TextStyle(
-                  fontSize: 12.5,
-                  color: Colors.grey,
+                  fontSize: 12,
+                  color: AppTheme.mediumGrey,
+                  height: 1.4,
                 ),
               ),
-              const SizedBox(height: 12),
+
+              const SizedBox(height: 14),
+
               ...earthquakes.map(
                 (earthquake) => _EarthquakeCard(
                   earthquake: earthquake,
                   onTap: () => _openDetail(earthquake),
                 ),
               ),
+
+              const SizedBox(height: 8),
+
+              const Center(
+                child: Text(
+                  'Tarik ke bawah untuk memperbarui data.',
+                  style: TextStyle(
+                    fontSize: 11,
+                    color: AppTheme.mediumGrey,
+                  ),
+                ),
+              ),
             ],
           ),
         ),
+      ),
+    );
+  }
+
+  Widget _buildPageHeader(int total) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        color: AppTheme.navy,
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Row(
+        children: [
+          Container(
+            width: 46,
+            height: 46,
+            decoration: BoxDecoration(
+              color: Colors.white.withValues(alpha: 0.12),
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: const Icon(
+              Icons.public,
+              color: Colors.white,
+              size: 25,
+            ),
+          ),
+          const SizedBox(width: 13),
+          const Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Pemantauan Gempa Bumi',
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 15,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                SizedBox(height: 5),
+                Text(
+                  'Informasi kejadian dan kondisi gempa bumi.',
+                  style: TextStyle(
+                    color: Colors.white70,
+                    fontSize: 11.5,
+                    height: 1.4,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -161,115 +260,188 @@ class _EarthquakeCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Card(
-      color: AppTheme.white,
-      margin: const EdgeInsets.only(bottom: 14),
-      elevation: 1,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(14),
-        side: BorderSide(color: Colors.grey.shade200),
+    final isSimulation =
+        earthquake.source.toLowerCase().contains('simulasi');
+
+    return Container(
+      margin: const EdgeInsets.only(bottom: 12),
+      decoration: BoxDecoration(
+        color: AppTheme.white,
+        borderRadius: BorderRadius.circular(15),
+        border: Border.all(color: AppTheme.borderGrey),
       ),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(14),
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 10,
-                  vertical: 10,
-                ),
-                decoration: BoxDecoration(
-                  color: AppTheme.primaryRed,
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const Icon(
-                      Icons.public,
-                      color: AppTheme.white,
-                      size: 18,
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      earthquake.formattedMagnitude,
-                      style: const TextStyle(
-                        color: AppTheme.white,
-                        fontWeight: FontWeight.bold,
-                        fontSize: 13,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(width: 14),
-              Expanded(
-                child: Column(
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(15),
+          child: Padding(
+            padding: const EdgeInsets.all(15),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      earthquake.displayLocation,
-                      style: const TextStyle(
-                        fontWeight: FontWeight.bold,
-                        fontSize: 16,
-                        color: AppTheme.darkGrey,
+                    Container(
+                      width: 57,
+                      height: 65,
+                      decoration: BoxDecoration(
+                        color: AppTheme.navy,
+                        borderRadius: BorderRadius.circular(11),
+                      ),
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          const Icon(
+                            Icons.public,
+                            color: Colors.white70,
+                            size: 18,
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            earthquake.formattedMagnitude,
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontWeight: FontWeight.w700,
+                              fontSize: 15,
+                            ),
+                          ),
+                        ],
                       ),
                     ),
-                    const SizedBox(height: 4),
-                    Text(
-                      earthquake.displayRegion,
-                      style: TextStyle(
-                        fontSize: 13.5,
-                        color: Colors.grey.shade700,
+
+                    const SizedBox(width: 13),
+
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            earthquake.displayLocation,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              color: AppTheme.navy,
+                              fontSize: 15,
+                              fontWeight: FontWeight.w700,
+                              height: 1.3,
+                            ),
+                          ),
+                          const SizedBox(height: 5),
+                          Text(
+                            earthquake.displayRegion,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              color: AppTheme.mediumGrey,
+                              fontSize: 12,
+                              height: 1.35,
+                            ),
+                          ),
+                        ],
                       ),
                     ),
-                    const SizedBox(height: 8),
-                    Wrap(
-                      spacing: 12,
-                      runSpacing: 4,
-                      children: [
-                        _MetaItem(
-                          icon: Icons.schedule,
-                          text: earthquake.formattedDateTime,
-                        ),
-                        _MetaItem(
-                          icon: Icons.vertical_align_bottom,
-                          text: earthquake.formattedDepth,
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 8),
-                    Text(
-                      earthquake.displayTsunamiPotential,
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: Colors.grey.shade700,
-                      ),
-                    ),
-                    const SizedBox(height: 6),
-                    Text(
-                      earthquake.source,
-                      style: const TextStyle(
-                        color: AppTheme.primaryRed,
-                        fontWeight: FontWeight.w600,
-                        fontSize: 12,
-                      ),
+
+                    const SizedBox(width: 5),
+
+                    const Icon(
+                      Icons.chevron_right,
+                      color: AppTheme.mediumGrey,
+                      size: 22,
                     ),
                   ],
                 ),
-              ),
-              const Padding(
-                padding: EdgeInsets.only(top: 10),
-                child: Icon(
-                  Icons.chevron_right,
-                  color: Colors.grey,
+
+                const SizedBox(height: 14),
+                const Divider(height: 1, color: AppTheme.borderGrey),
+                const SizedBox(height: 12),
+
+                Wrap(
+                  spacing: 15,
+                  runSpacing: 9,
+                  children: [
+                    _MetaItem(
+                      icon: Icons.calendar_today_outlined,
+                      text: earthquake.formattedDateTime,
+                    ),
+                    _MetaItem(
+                      icon: Icons.vertical_align_bottom,
+                      text: earthquake.formattedDepth,
+                    ),
+                  ],
                 ),
-              ),
-            ],
+
+                const SizedBox(height: 12),
+
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 8,
+                  ),
+                  decoration: BoxDecoration(
+                    color: AppTheme.lightGrey,
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: Row(
+                    children: [
+                      const Icon(
+                        Icons.waves_outlined,
+                        size: 17,
+                        color: AppTheme.mediumGrey,
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          'Potensi tsunami: ${earthquake.displayTsunamiPotential}',
+                          style: const TextStyle(
+                            fontSize: 11.5,
+                            color: AppTheme.darkGrey,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+
+                const SizedBox(height: 11),
+
+                Row(
+                  children: [
+                    Icon(
+                      isSimulation
+                          ? Icons.science_outlined
+                          : Icons.verified_outlined,
+                      color: isSimulation
+                          ? AppTheme.warning
+                          : AppTheme.success,
+                      size: 15,
+                    ),
+                    const SizedBox(width: 6),
+                    Expanded(
+                      child: Text(
+                        earthquake.source,
+                        style: const TextStyle(
+                          color: AppTheme.mediumGrey,
+                          fontSize: 11,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                    if (isSimulation)
+                      const Text(
+                        'SIMULASI',
+                        style: TextStyle(
+                          color: AppTheme.warning,
+                          fontSize: 9,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                  ],
+                ),
+              ],
+            ),
           ),
         ),
       ),
@@ -291,14 +463,18 @@ class _MetaItem extends StatelessWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Icon(icon, size: 14, color: Colors.grey.shade600),
-        const SizedBox(width: 4),
+        Icon(
+          icon,
+          size: 14,
+          color: AppTheme.mediumGrey,
+        ),
+        const SizedBox(width: 6),
         Flexible(
           child: Text(
             text,
-            style: TextStyle(
-              fontSize: 12,
-              color: Colors.grey.shade700,
+            style: const TextStyle(
+              fontSize: 11,
+              color: AppTheme.mediumGrey,
             ),
           ),
         ),
@@ -319,12 +495,11 @@ class _ErrorBanner extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      width: double.infinity,
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: const Color(0xFFFFEBEE),
+        color: const Color(0xFFFFF1F1),
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0xFFFFCDD2)),
+        border: Border.all(color: const Color(0xFFF2CACA)),
       ),
       child: Row(
         children: [
@@ -333,13 +508,13 @@ class _ErrorBanner extends StatelessWidget {
             color: AppTheme.primaryRed,
             size: 20,
           ),
-          const SizedBox(width: 8),
+          const SizedBox(width: 9),
           Expanded(
             child: Text(
               message,
               style: const TextStyle(
-                fontSize: 12.5,
                 color: AppTheme.darkGrey,
+                fontSize: 12,
               ),
             ),
           ),
@@ -374,48 +549,50 @@ class _StateMessageCard extends StatelessWidget {
       child: SingleChildScrollView(
         padding: const EdgeInsets.all(24),
         child: Container(
-          width: double.infinity,
           constraints: const BoxConstraints(maxWidth: 420),
+          width: double.infinity,
           padding: const EdgeInsets.all(24),
           decoration: BoxDecoration(
             color: AppTheme.white,
             borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: Colors.grey.shade200),
+            border: Border.all(color: AppTheme.borderGrey),
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(icon, size: 52, color: AppTheme.primaryRed),
-              const SizedBox(height: 14),
+              Icon(
+                icon,
+                size: 46,
+                color: AppTheme.primaryRed,
+              ),
+              const SizedBox(height: 15),
               Text(
                 title,
                 textAlign: TextAlign.center,
                 style: const TextStyle(
                   fontSize: 17,
-                  fontWeight: FontWeight.bold,
-                  color: AppTheme.darkGrey,
+                  fontWeight: FontWeight.w700,
+                  color: AppTheme.navy,
                 ),
               ),
               const SizedBox(height: 8),
               Text(
                 message,
                 textAlign: TextAlign.center,
-                style: TextStyle(
-                  fontSize: 13.5,
-                  color: Colors.grey.shade700,
-                  height: 1.45,
+                style: const TextStyle(
+                  fontSize: 13,
+                  color: AppTheme.mediumGrey,
+                  height: 1.5,
                 ),
               ),
-              const SizedBox(height: 18),
-              ElevatedButton.icon(
-                onPressed: onPressed,
-                icon: const Icon(Icons.refresh, size: 18),
-                label: Text(
-                  buttonLabel,
-                  style: const TextStyle(fontWeight: FontWeight.bold),
-                ),
-                style: ElevatedButton.styleFrom(
-                  minimumSize: const Size(double.infinity, 46),
+              const SizedBox(height: 20),
+              SizedBox(
+                width: double.infinity,
+                height: 46,
+                child: ElevatedButton.icon(
+                  onPressed: onPressed,
+                  icon: const Icon(Icons.refresh, size: 18),
+                  label: Text(buttonLabel),
                 ),
               ),
             ],

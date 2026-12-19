@@ -1,3 +1,6 @@
+
+import 'dart:typed_data';
+
 class ReportModel {
   final String id;
   final String reporterName;
@@ -7,6 +10,13 @@ class ReportModel {
   final String description;
   final String status;
 
+  // Data GPS
+  final double? latitude;
+  final double? longitude;
+
+  // Data foto
+  final Uint8List? photoBytes;
+
   ReportModel({
     required this.id,
     required this.reporterName,
@@ -15,6 +25,9 @@ class ReportModel {
     required this.condition,
     required this.description,
     this.status = 'Menunggu Verifikasi',
+    this.latitude,
+    this.longitude,
+    this.photoBytes,
   });
 
   ReportModel copyWith({
@@ -28,6 +41,9 @@ class ReportModel {
       condition: condition,
       description: description,
       status: status ?? this.status,
+      latitude: latitude,
+      longitude: longitude,
+      photoBytes: photoBytes,
     );
   }
 }

@@ -1,3 +1,4 @@
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -6,7 +7,7 @@ import '../../../core/theme/app_theme.dart';
 import '../providers/earthquake_notification_provider.dart';
 import '../services/earthquake_notification_service.dart';
 
-/// Halaman pengaturan notifikasi peringatan gempa BMKG (notifikasi lokal).
+/// Halaman pengaturan notifikasi peringatan gempa BMKG.
 class NotificationSettingsScreen extends StatefulWidget {
   const NotificationSettingsScreen({super.key});
 
@@ -15,15 +16,20 @@ class NotificationSettingsScreen extends StatefulWidget {
       _NotificationSettingsScreenState();
 }
 
-class _NotificationSettingsScreenState extends State<NotificationSettingsScreen>
+class _NotificationSettingsScreenState
+    extends State<NotificationSettingsScreen>
     with WidgetsBindingObserver {
   @override
   void initState() {
     super.initState();
+
     WidgetsBinding.instance.addObserver(this);
+
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
+
       final provider = context.read<EarthquakeNotificationProvider>();
+
       if (!provider.isInitialized) {
         provider.initialize();
       } else {
@@ -50,8 +56,11 @@ class _NotificationSettingsScreenState extends State<NotificationSettingsScreen>
     bool value,
   ) async {
     await provider.setEnabled(value);
+
     if (!mounted) return;
+
     final message = provider.lastStatusMessage;
+
     if (message != null) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(message)),
@@ -63,7 +72,9 @@ class _NotificationSettingsScreenState extends State<NotificationSettingsScreen>
     EarthquakeNotificationProvider provider,
   ) async {
     final granted = await provider.requestPermission(force: true);
+
     if (!mounted) return;
+
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(
@@ -79,19 +90,27 @@ class _NotificationSettingsScreenState extends State<NotificationSettingsScreen>
     EarthquakeNotificationProvider provider,
   ) async {
     final opened = await provider.openSystemNotificationSettings();
+
     if (!opened && mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('Tidak dapat membuka pengaturan notifikasi Android.'),
+          content: Text(
+            'Tidak dapat membuka pengaturan notifikasi Android.',
+          ),
         ),
       );
     }
   }
 
-  Future<void> _onCheckNow(EarthquakeNotificationProvider provider) async {
+  Future<void> _onCheckNow(
+    EarthquakeNotificationProvider provider,
+  ) async {
     final result = await provider.checkForNewEarthquakes();
+
     if (!mounted) return;
+
     final message = result.message;
+
     if (message != null) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(message)),
@@ -103,8 +122,11 @@ class _NotificationSettingsScreenState extends State<NotificationSettingsScreen>
     EarthquakeNotificationProvider provider,
   ) async {
     await provider.triggerDebugBackgroundCheck();
+
     if (!mounted) return;
+
     final message = provider.lastStatusMessage;
+
     if (message != null) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(message)),
@@ -115,38 +137,55 @@ class _NotificationSettingsScreenState extends State<NotificationSettingsScreen>
   @override
   Widget build(BuildContext context) {
     final provider = context.watch<EarthquakeNotificationProvider>();
+
     final permissionStatus = provider.permissionStatus;
-    final isGranted = permissionStatus == NotificationPermissionStatus.granted;
+    final isGranted =
+        permissionStatus == NotificationPermissionStatus.granted;
+
     final isPermanentlyDenied =
-        permissionStatus == NotificationPermissionStatus.permanentlyDenied;
+        permissionStatus ==
+        NotificationPermissionStatus.permanentlyDenied;
 
     return Scaffold(
       backgroundColor: AppTheme.lightGrey,
       appBar: AppBar(
+        backgroundColor: Colors.white,
+        foregroundColor: AppTheme.navy,
+        elevation: 0,
         title: const Text(
           'Notifikasi Gempa',
-          style: TextStyle(fontWeight: FontWeight.bold),
+          style: TextStyle(
+            fontSize: 18,
+            fontWeight: FontWeight.bold,
+            color: AppTheme.navy,
+          ),
         ),
+        centerTitle: false,
       ),
       body: SafeArea(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.all(20),
+          padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
           child: Center(
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 680),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
+                  _buildHeader(),
+                  const SizedBox(height: 18),
                   _buildStatusCard(provider, isGranted),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: 14),
                   _buildToggleCard(provider),
                   if (!isGranted) ...[
-                    const SizedBox(height: 16),
-                    _buildPermissionCard(provider, isPermanentlyDenied),
+                    const SizedBox(height: 14),
+                    _buildPermissionCard(
+                      provider,
+                      isPermanentlyDenied,
+                    ),
                   ],
-                  const SizedBox(height: 16),
+                  const SizedBox(height: 14),
                   _buildCheckNowCard(provider),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: 14),
                   _buildInfoCard(provider),
                 ],
               ),
@@ -157,75 +196,48 @@ class _NotificationSettingsScreenState extends State<NotificationSettingsScreen>
     );
   }
 
-  Widget _buildStatusCard(
-    EarthquakeNotificationProvider provider,
-    bool isGranted,
-  ) {
-    final isActive = provider.isEnabled && isGranted;
-    final badgeColor = isActive
-        ? const Color(0xFF2E7D32)
-        : (provider.isEnabled ? Colors.orange.shade800 : Colors.grey.shade700);
-    final badgeBg = isActive
-        ? const Color(0xFFE8F5E9)
-        : (provider.isEnabled
-            ? const Color(0xFFFFF3E0)
-            : const Color(0xFFEEEEEE));
-    final statusLabel = isActive
-        ? 'Aktif'
-        : (provider.isEnabled ? 'Menunggu Izin Android' : 'Nonaktif');
-
+  Widget _buildHeader() {
     return Container(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(14),
+        color: AppTheme.navy,
+        borderRadius: BorderRadius.circular(18),
       ),
       child: Row(
         children: [
           Container(
-            padding: const EdgeInsets.all(12),
+            width: 52,
+            height: 52,
             decoration: BoxDecoration(
-              color: const Color(0xFFFFEBEE),
-              borderRadius: BorderRadius.circular(12),
+              color: Colors.white.withValues(alpha: 0.12),
+              borderRadius: BorderRadius.circular(14),
             ),
-            child: Icon(
-              provider.isEnabled
-                  ? Icons.notifications_active_outlined
-                  : Icons.notifications_off_outlined,
-              color: AppTheme.primaryRed,
-              size: 28,
+            child: const Icon(
+              Icons.notifications_active_outlined,
+              color: Colors.white,
+              size: 27,
             ),
           ),
-          const SizedBox(width: 14),
-          Expanded(
+          const SizedBox(width: 15),
+          const Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
-                  'Peringatan Gempa BMKG',
+                Text(
+                  'Tetap Waspada',
                   style: TextStyle(
-                    fontSize: 16,
+                    fontSize: 19,
                     fontWeight: FontWeight.bold,
-                    color: AppTheme.darkGrey,
+                    color: Colors.white,
                   ),
                 ),
-                const SizedBox(height: 6),
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 10,
-                    vertical: 4,
-                  ),
-                  decoration: BoxDecoration(
-                    color: badgeBg,
-                    borderRadius: BorderRadius.circular(999),
-                  ),
-                  child: Text(
-                    statusLabel,
-                    style: TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w600,
-                      color: badgeColor,
-                    ),
+                SizedBox(height: 6),
+                Text(
+                  'Atur pemberitahuan informasi gempa bumi dari BMKG melalui aplikasi SIGAP.',
+                  style: TextStyle(
+                    fontSize: 12.5,
+                    height: 1.5,
+                    color: Colors.white70,
                   ),
                 ),
               ],
@@ -236,34 +248,150 @@ class _NotificationSettingsScreenState extends State<NotificationSettingsScreen>
     );
   }
 
-  Widget _buildToggleCard(EarthquakeNotificationProvider provider) {
-    return Material(
-      color: Colors.white,
-      borderRadius: BorderRadius.circular(14),
-      clipBehavior: Clip.antiAlias,
-      child: SwitchListTile(
-        contentPadding: const EdgeInsets.symmetric(
-          horizontal: 16,
-          vertical: 6,
-        ),
-        activeThumbColor: AppTheme.primaryRed,
-        title: const Text(
-          'Aktifkan Notifikasi Gempa',
-          style: TextStyle(
-            fontWeight: FontWeight.w600,
-            color: AppTheme.darkGrey,
+  Widget _buildStatusCard(
+    EarthquakeNotificationProvider provider,
+    bool isGranted,
+  ) {
+    final isActive = provider.isEnabled && isGranted;
+
+    final Color statusColor = isActive
+        ? AppTheme.success
+        : (provider.isEnabled ? AppTheme.warning : AppTheme.mediumGrey);
+
+    final Color statusBackground = isActive
+        ? AppTheme.success.withValues(alpha: 0.10)
+        : (provider.isEnabled
+            ? AppTheme.warning.withValues(alpha: 0.12)
+            : AppTheme.lightGrey);
+
+    final String statusLabel = isActive
+        ? 'Aktif'
+        : (provider.isEnabled ? 'Menunggu Izin Android' : 'Nonaktif');
+
+    return _buildCard(
+      child: Row(
+        children: [
+          Container(
+            width: 48,
+            height: 48,
+            decoration: BoxDecoration(
+              color: AppTheme.primaryRed.withValues(alpha: 0.09),
+              borderRadius: BorderRadius.circular(13),
+            ),
+            child: Icon(
+              provider.isEnabled
+                  ? Icons.notifications_active_outlined
+                  : Icons.notifications_off_outlined,
+              color: AppTheme.primaryRed,
+              size: 25,
+            ),
           ),
-        ),
-        subtitle: Text(
-          provider.isEnabled
-              ? 'Notifikasi lokal akan muncul saat gempa baru BMKG terdeteksi.'
-              : 'Tidak ada notifikasi gempa baru yang akan dikirim.',
-          style: const TextStyle(fontSize: 13),
-        ),
-        value: provider.isEnabled,
-        onChanged: provider.isUpdating
-            ? null
-            : (value) => _onToggleChanged(provider, value),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  'Status Peringatan Gempa',
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.bold,
+                    color: AppTheme.darkGrey,
+                  ),
+                ),
+                const SizedBox(height: 7),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 11,
+                    vertical: 5,
+                  ),
+                  decoration: BoxDecoration(
+                    color: statusBackground,
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  child: Text(
+                    statusLabel,
+                    style: TextStyle(
+                      fontSize: 11.5,
+                      fontWeight: FontWeight.w700,
+                      color: statusColor,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Icon(
+            isActive
+                ? Icons.check_circle
+                : Icons.info_outline,
+            color: statusColor,
+            size: 22,
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildToggleCard(
+    EarthquakeNotificationProvider provider,
+  ) {
+    return _buildCard(
+      padding: const EdgeInsets.symmetric(
+        horizontal: 16,
+        vertical: 13,
+      ),
+      child: Row(
+        children: [
+          Container(
+            width: 42,
+            height: 42,
+            decoration: BoxDecoration(
+              color: AppTheme.navy.withValues(alpha: 0.07),
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: const Icon(
+              Icons.notifications_outlined,
+              color: AppTheme.navy,
+              size: 22,
+            ),
+          ),
+          const SizedBox(width: 13),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  'Aktifkan Notifikasi',
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.bold,
+                    color: AppTheme.darkGrey,
+                  ),
+                ),
+                const SizedBox(height: 5),
+                Text(
+                  provider.isEnabled
+                      ? 'Peringatan gempa baru akan diperiksa.'
+                      : 'Notifikasi peringatan gempa sedang dinonaktifkan.',
+                  style: const TextStyle(
+                    fontSize: 12,
+                    height: 1.4,
+                    color: AppTheme.mediumGrey,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 8),
+          Switch.adaptive(
+            value: provider.isEnabled,
+            activeTrackColor: AppTheme.primaryRed,
+            onChanged: provider.isUpdating
+                ? null
+                : (value) => _onToggleChanged(provider, value),
+          ),
+        ],
       ),
     );
   }
@@ -273,26 +401,30 @@ class _NotificationSettingsScreenState extends State<NotificationSettingsScreen>
     bool isPermanentlyDenied,
   ) {
     return Container(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(17),
       decoration: BoxDecoration(
-        color: const Color(0xFFFFF8E1),
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: const Color(0xFFFFE082)),
+        color: const Color(0xFFFFF9EC),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(
+          color: const Color(0xFFF0D9A5),
+        ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              Icon(
+              const Icon(
                 Icons.warning_amber_rounded,
-                color: Colors.orange.shade800,
+                color: Color(0xFFB7791F),
+                size: 22,
               ),
-              const SizedBox(width: 8),
+              const SizedBox(width: 9),
               const Expanded(
                 child: Text(
-                  'Izin Notifikasi Android Diperlukan',
+                  'Izin Notifikasi Diperlukan',
                   style: TextStyle(
+                    fontSize: 14,
                     fontWeight: FontWeight.bold,
                     color: AppTheme.darkGrey,
                   ),
@@ -300,37 +432,61 @@ class _NotificationSettingsScreenState extends State<NotificationSettingsScreen>
               ),
             ],
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 10),
           Text(
             isPermanentlyDenied
-                ? 'Izin notifikasi sebelumnya ditolak. Silakan aktifkan izin notifikasi untuk aplikasi SIGAP melalui Pengaturan Android agar peringatan gempa dapat tampil.'
-                : 'Izinkan aplikasi SIGAP menampilkan notifikasi agar peringatan gempa BMKG dapat diterima di perangkat ini.',
+                ? 'Izin notifikasi sebelumnya ditolak. Aktifkan izin aplikasi SIGAP melalui Pengaturan Android agar peringatan gempa dapat ditampilkan.'
+                : 'Izinkan aplikasi SIGAP menampilkan notifikasi agar informasi gempa BMKG dapat diterima pada perangkat ini.',
             style: const TextStyle(
-              fontSize: 13,
+              fontSize: 12.5,
+              height: 1.5,
               color: AppTheme.darkGrey,
-              height: 1.4,
             ),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 15),
           Wrap(
-            spacing: 10,
-            runSpacing: 8,
+            spacing: 9,
+            runSpacing: 9,
             children: [
               if (!isPermanentlyDenied)
                 ElevatedButton.icon(
                   onPressed: () => _onRequestPermission(provider),
-                  icon: const Icon(Icons.notifications_active_outlined),
-                  label: const Text('Izinkan Notifikasi'),
+                  icon: const Icon(
+                    Icons.notifications_active_outlined,
+                    size: 17,
+                  ),
+                  label: const Text('Izinkan'),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppTheme.primaryRed,
+                    foregroundColor: Colors.white,
+                    elevation: 0,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 12,
+                    ),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                  ),
                 ),
               OutlinedButton.icon(
                 onPressed: () => _onOpenSettings(provider),
-                icon: const Icon(Icons.settings_outlined),
-                label: const Text('Buka Pengaturan Android'),
+                icon: const Icon(
+                  Icons.settings_outlined,
+                  size: 17,
+                ),
+                label: const Text('Pengaturan Android'),
                 style: OutlinedButton.styleFrom(
                   foregroundColor: AppTheme.primaryRed,
-                  side: const BorderSide(color: AppTheme.primaryRed),
+                  side: const BorderSide(
+                    color: AppTheme.primaryRed,
+                  ),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 13,
+                    vertical: 12,
+                  ),
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(10),
                   ),
                 ),
               ),
@@ -341,122 +497,174 @@ class _NotificationSettingsScreenState extends State<NotificationSettingsScreen>
     );
   }
 
-  Widget _buildCheckNowCard(EarthquakeNotificationProvider provider) {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(14),
-      ),
+  Widget _buildCheckNowCard(
+    EarthquakeNotificationProvider provider,
+  ) {
+    return _buildCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
+          _buildSectionTitle(
+            Icons.public_outlined,
             'Pemeriksaan Data BMKG',
-            style: TextStyle(
-              fontSize: 16,
-              fontWeight: FontWeight.bold,
-              color: AppTheme.darkGrey,
-            ),
           ),
-          const SizedBox(height: 6),
+          const SizedBox(height: 10),
           const Text(
-            'Pemeriksaan otomatis dijadwalkan melalui Android WorkManager (interval minimum 15 menit) dan dapat tertunda karena penghematan baterai/Doze. Jika aplikasi di-force stop, pemeriksaan latar belakang berhenti sampai aplikasi dibuka kembali.',
+            'Periksa informasi gempa terbaru dari BMKG secara manual. Pemeriksaan otomatis juga dijadwalkan melalui Android WorkManager.',
             style: TextStyle(
-              fontSize: 13,
-              color: Colors.black54,
-              height: 1.4,
+              fontSize: 12.5,
+              height: 1.5,
+              color: AppTheme.mediumGrey,
             ),
           ),
-          const SizedBox(height: 14),
-          ElevatedButton.icon(
-            onPressed: provider.isChecking || !provider.isEnabled
-                ? null
-                : () => _onCheckNow(provider),
-            icon: provider.isChecking
-                ? const SizedBox(
-                    width: 18,
-                    height: 18,
-                    child: CircularProgressIndicator(
-                      strokeWidth: 2,
-                      color: Colors.white,
-                    ),
-                  )
-                : const Icon(Icons.refresh),
-            label: Text(
-              provider.isChecking
-                  ? 'Memeriksa BMKG...'
-                  : 'Periksa Gempa Terbaru Sekarang',
-              style: const TextStyle(fontWeight: FontWeight.bold),
+          const SizedBox(height: 13),
+          SizedBox(
+            width: double.infinity,
+            height: 46,
+            child: ElevatedButton.icon(
+              onPressed: provider.isChecking || !provider.isEnabled
+                  ? null
+                  : () => _onCheckNow(provider),
+              icon: provider.isChecking
+                  ? const SizedBox(
+                      width: 17,
+                      height: 17,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        color: Colors.white,
+                      ),
+                    )
+                  : const Icon(Icons.refresh, size: 19),
+              label: Text(
+                provider.isChecking
+                    ? 'Memeriksa BMKG...'
+                    : 'Periksa Gempa Terbaru',
+                style: const TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppTheme.primaryRed,
+                foregroundColor: Colors.white,
+                disabledBackgroundColor: AppTheme.borderGrey,
+                disabledForegroundColor: AppTheme.mediumGrey,
+                elevation: 0,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(11),
+                ),
+              ),
             ),
           ),
           if (kDebugMode && provider.hasBackgroundScheduler) ...[
             const SizedBox(height: 10),
-            OutlinedButton.icon(
-              onPressed: !provider.isEnabled
-                  ? null
-                  : () => _onTriggerDebugBackground(provider),
-              icon: const Icon(Icons.schedule_outlined),
-              label: const Text('Uji Cek Latar Belakang (Debug)'),
-              style: OutlinedButton.styleFrom(
-                foregroundColor: AppTheme.primaryRed,
-                side: const BorderSide(color: AppTheme.primaryRed),
-                minimumSize: const Size(double.infinity, 44),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
+            SizedBox(
+              width: double.infinity,
+              height: 44,
+              child: OutlinedButton.icon(
+                onPressed: !provider.isEnabled
+                    ? null
+                    : () => _onTriggerDebugBackground(provider),
+                icon: const Icon(
+                  Icons.schedule_outlined,
+                  size: 18,
+                ),
+                label: const Text(
+                  'Uji Cek Latar Belakang (Debug)',
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: AppTheme.navy,
+                  side: const BorderSide(
+                    color: AppTheme.borderGrey,
+                  ),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(11),
+                  ),
                 ),
               ),
             ),
           ],
           if (provider.lastStatusMessage != null) ...[
-            const SizedBox(height: 10),
-            Text(
-              provider.lastStatusMessage!,
-              style: const TextStyle(
-                fontSize: 12.5,
-                color: AppTheme.darkGrey,
+            const SizedBox(height: 13),
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(11),
+              decoration: BoxDecoration(
+                color: AppTheme.lightGrey,
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: Text(
+                provider.lastStatusMessage!,
+                style: const TextStyle(
+                  fontSize: 12,
+                  height: 1.4,
+                  color: AppTheme.darkGrey,
+                ),
               ),
             ),
           ],
+          const SizedBox(height: 13),
+          const Divider(height: 1, color: AppTheme.borderGrey),
+          const SizedBox(height: 12),
+          const Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Icon(
+                Icons.info_outline,
+                color: AppTheme.mediumGrey,
+                size: 17,
+              ),
+              SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  'Pemeriksaan otomatis memiliki interval minimum sekitar 15 menit. Waktu pemeriksaan dapat tertunda karena penghematan baterai Android. Jika aplikasi di-force stop, pemeriksaan latar belakang berhenti sampai aplikasi dibuka kembali.',
+                  style: TextStyle(
+                    fontSize: 11.5,
+                    height: 1.5,
+                    color: AppTheme.mediumGrey,
+                  ),
+                ),
+              ),
+            ],
+          ),
         ],
       ),
     );
   }
 
-  Widget _buildInfoCard(EarthquakeNotificationProvider provider) {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(14),
-      ),
+  Widget _buildInfoCard(
+    EarthquakeNotificationProvider provider,
+  ) {
+    return _buildCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            'Informasi Channel & Deduplikasi',
-            style: TextStyle(
-              fontSize: 15,
-              fontWeight: FontWeight.bold,
-              color: AppTheme.darkGrey,
-            ),
+          _buildSectionTitle(
+            Icons.settings_suggest_outlined,
+            'Informasi Sistem Notifikasi',
           ),
-          const Divider(height: 20),
+          const SizedBox(height: 15),
           _infoRow(
             'Channel Android',
             EarthquakeNotificationService.channelName,
           ),
-          const SizedBox(height: 8),
+          const Divider(height: 22, color: AppTheme.borderGrey),
           _infoRow(
             'Status Baseline',
-            provider.baselineInitialized ? 'Sudah dibuat' : 'Belum dibuat',
+            provider.baselineInitialized
+                ? 'Sudah dibuat'
+                : 'Belum dibuat',
           ),
-          const SizedBox(height: 8),
+          const Divider(height: 22, color: AppTheme.borderGrey),
           _infoRow(
             'ID Gempa Tersimpan',
             '${provider.seenCount} / ${EarthquakeNotificationService.maxStoredIds}',
           ),
-          const SizedBox(height: 8),
+          const Divider(height: 22, color: AppTheme.borderGrey),
           _infoRow(
             'Pemeriksaan Latar Belakang',
             provider.hasBackgroundScheduler
@@ -470,7 +678,36 @@ class _NotificationSettingsScreenState extends State<NotificationSettingsScreen>
     );
   }
 
-  Widget _infoRow(String label, String value) {
+  Widget _buildSectionTitle(
+    IconData icon,
+    String title,
+  ) {
+    return Row(
+      children: [
+        Icon(
+          icon,
+          size: 21,
+          color: AppTheme.navy,
+        ),
+        const SizedBox(width: 9),
+        Expanded(
+          child: Text(
+            title,
+            style: const TextStyle(
+              fontSize: 14,
+              fontWeight: FontWeight.bold,
+              color: AppTheme.navy,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _infoRow(
+    String label,
+    String value,
+  ) {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -478,8 +715,8 @@ class _NotificationSettingsScreenState extends State<NotificationSettingsScreen>
           child: Text(
             label,
             style: const TextStyle(
-              fontSize: 13,
-              color: Colors.black54,
+              fontSize: 12.5,
+              color: AppTheme.mediumGrey,
             ),
           ),
         ),
@@ -489,13 +726,30 @@ class _NotificationSettingsScreenState extends State<NotificationSettingsScreen>
             value,
             textAlign: TextAlign.right,
             style: const TextStyle(
-              fontSize: 13,
+              fontSize: 12.5,
               fontWeight: FontWeight.w600,
               color: AppTheme.darkGrey,
             ),
           ),
         ),
       ],
+    );
+  }
+
+  Widget _buildCard({
+    required Widget child,
+    EdgeInsetsGeometry padding = const EdgeInsets.all(17),
+  }) {
+    return Container(
+      padding: padding,
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(
+          color: AppTheme.borderGrey.withValues(alpha: 0.8),
+        ),
+      ),
+      child: child,
     );
   }
 }

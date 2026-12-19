@@ -36,11 +36,8 @@ class EarthquakeDetailScreen extends StatelessWidget {
   ) async {
     if (!data.hasValidCoordinates) return;
 
-    final latitude = data.latitude!;
-    final longitude = data.longitude!;
-
     final url = Uri.parse(
-      'https://www.google.com/maps/search/?api=1&query=$latitude,$longitude',
+      'https://www.google.com/maps/search/?api=1&query=${data.latitude},${data.longitude}',
     );
 
     try {
@@ -75,23 +72,17 @@ class EarthquakeDetailScreen extends StatelessWidget {
       context: context,
       builder: (dialogContext) {
         return AlertDialog(
+          backgroundColor: AppTheme.white,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(16),
           ),
-          title: const Row(
-            children: [
-              Icon(
-                Icons.location_on,
-                color: AppTheme.primaryRed,
-              ),
-              SizedBox(width: 8),
-              Expanded(
-                child: Text(
-                  'Titik Lokasi Gempa',
-                  style: TextStyle(fontSize: 18),
-                ),
-              ),
-            ],
+          title: const Text(
+            'Lokasi Kejadian Gempa',
+            style: TextStyle(
+              color: AppTheme.navy,
+              fontWeight: FontWeight.w700,
+              fontSize: 18,
+            ),
           ),
           content: Column(
             mainAxisSize: MainAxisSize.min,
@@ -99,25 +90,16 @@ class EarthquakeDetailScreen extends StatelessWidget {
             children: [
               Text(
                 data.displayLocation,
-                style: const TextStyle(
-                  fontWeight: FontWeight.bold,
-                  fontSize: 15,
-                ),
+                style: const TextStyle(fontWeight: FontWeight.w600),
               ),
-              const SizedBox(height: 6),
+              const SizedBox(height: 8),
               Text(data.displayRegion),
-              const SizedBox(height: 12),
-              Text(
-                'Magnitudo: ${data.magnitude.toStringAsFixed(1)}',
-              ),
+              const SizedBox(height: 14),
+              Text('Magnitudo: ${data.formattedMagnitude}'),
               Text('Kedalaman: ${data.formattedDepth}'),
               const SizedBox(height: 8),
               Text(
-                'Latitude: ${data.latitude}',
-                style: const TextStyle(fontSize: 12),
-              ),
-              Text(
-                'Longitude: ${data.longitude}',
+                'Koordinat: ${data.latitude}, ${data.longitude}',
                 style: const TextStyle(fontSize: 12),
               ),
             ],
@@ -127,17 +109,12 @@ class EarthquakeDetailScreen extends StatelessWidget {
               onPressed: () => Navigator.pop(dialogContext),
               child: const Text('Tutup'),
             ),
-            ElevatedButton.icon(
+            ElevatedButton(
               onPressed: () {
                 Navigator.pop(dialogContext);
                 _openMap(context, data);
               },
-              icon: const Icon(Icons.map_outlined),
-              label: const Text('Buka Google Maps'),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: AppTheme.primaryRed,
-                foregroundColor: Colors.white,
-              ),
+              child: const Text('Buka Peta'),
             ),
           ],
         );
@@ -145,219 +122,264 @@ class EarthquakeDetailScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildMapSection(
-    BuildContext context,
-    EarthquakeModel data,
-  ) {
-    final hasCoordinates = data.hasValidCoordinates;
-
+  Widget _sectionCard({
+    required String title,
+    required IconData icon,
+    required Widget child,
+  }) {
     return Container(
-      padding: const EdgeInsets.all(16),
+      width: double.infinity,
+      padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
         color: AppTheme.white,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Colors.grey.shade200),
+        border: Border.all(color: AppTheme.borderGrey),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Row(
+          Row(
             children: [
-              Icon(
-                Icons.map_outlined,
-                color: AppTheme.primaryRed,
-              ),
-              SizedBox(width: 8),
+              Icon(icon, color: AppTheme.navy, size: 20),
+              const SizedBox(width: 9),
               Text(
-                'Peta Lokasi Gempa',
-                style: TextStyle(
-                  fontSize: 17,
-                  fontWeight: FontWeight.bold,
-                  color: AppTheme.darkGrey,
+                title,
+                style: const TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w700,
+                  color: AppTheme.navy,
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 16),
+          child,
+        ],
+      ),
+    );
+  }
 
-          if (hasCoordinates) ...[
-            ClipRRect(
-              borderRadius: BorderRadius.circular(12),
-              child: SizedBox(
-                height: 260,
-                width: double.infinity,
-                child: FlutterMap(
-                  options: MapOptions(
-                    initialCenter: LatLng(
-                      data.latitude!,
-                      data.longitude!,
-                    ),
-                    initialZoom: 13,
+  Widget _buildMapSection(
+    BuildContext context,
+    EarthquakeModel data,
+  ) {
+    if (!data.hasValidCoordinates) {
+      return _sectionCard(
+        title: 'Lokasi Kejadian',
+        icon: Icons.map_outlined,
+        child: Container(
+          width: double.infinity,
+          padding: const EdgeInsets.all(20),
+          decoration: BoxDecoration(
+            color: AppTheme.lightGrey,
+            borderRadius: BorderRadius.circular(12),
+          ),
+          child: const Column(
+            children: [
+              Icon(
+                Icons.location_off_outlined,
+                size: 34,
+                color: AppTheme.mediumGrey,
+              ),
+              SizedBox(height: 10),
+              Text(
+                'Koordinat belum tersedia',
+                style: TextStyle(
+                  color: AppTheme.navy,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              SizedBox(height: 5),
+              Text(
+                'Lokasi kejadian belum dapat ditampilkan pada peta.',
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  color: AppTheme.mediumGrey,
+                  fontSize: 13,
+                  height: 1.4,
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+
+    return _sectionCard(
+      title: 'Lokasi Kejadian',
+      icon: Icons.map_outlined,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          ClipRRect(
+            borderRadius: BorderRadius.circular(12),
+            child: SizedBox(
+              height: 230,
+              width: double.infinity,
+              child: FlutterMap(
+                options: MapOptions(
+                  initialCenter: LatLng(
+                    data.latitude!,
+                    data.longitude!,
                   ),
-                  children: [
-                    TileLayer(
-                      urlTemplate:
-                          'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-                      userAgentPackageName:
-                          'com.example.uas_mobile_sigap',
-                    ),
-                    MarkerLayer(
-                      markers: [
-                        Marker(
-                          point: LatLng(
-                            data.latitude!,
-                            data.longitude!,
-                          ),
-                          width: 60,
-                          height: 65,
-                          child: GestureDetector(
-                            onTap: () {
-                              _showMarkerInfo(context, data);
-                            },
-                            child: const Column(
-                              children: [
-                                Icon(
-                                  Icons.location_on,
-                                  color: Colors.red,
-                                  size: 42,
-                                ),
-                                Icon(
-                                  Icons.circle,
-                                  color: Colors.red,
-                                  size: 9,
-                                ),
-                              ],
-                            ),
+                  initialZoom: 8,
+                ),
+                children: [
+                  TileLayer(
+                    urlTemplate:
+                        'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+                    userAgentPackageName: 'com.example.uas_mobile_sigap',
+                  ),
+                  MarkerLayer(
+                    markers: [
+                      Marker(
+                        point: LatLng(
+                          data.latitude!,
+                          data.longitude!,
+                        ),
+                        width: 50,
+                        height: 55,
+                        child: GestureDetector(
+                          onTap: () => _showMarkerInfo(context, data),
+                          child: const Icon(
+                            Icons.location_on,
+                            color: AppTheme.primaryRed,
+                            size: 42,
                           ),
                         ),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-            ),
-            const SizedBox(height: 8),
-            const Align(
-              alignment: Alignment.centerRight,
-              child: Text(
-                '© OpenStreetMap contributors',
-                style: TextStyle(
-                  fontSize: 10,
-                  color: Colors.grey,
-                ),
-              ),
-            ),
-            const SizedBox(height: 12),
-
-            InkWell(
-              onTap: () => _openMap(context, data),
-              borderRadius: BorderRadius.circular(8),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 8),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Icon(
-                      Icons.location_on_outlined,
-                      color: AppTheme.primaryRed,
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            data.displayLocation,
-                            style: const TextStyle(
-                              fontWeight: FontWeight.bold,
-                              color: AppTheme.darkGrey,
-                            ),
-                          ),
-                          const SizedBox(height: 3),
-                          Text(
-                            data.displayRegion,
-                            style: const TextStyle(
-                              color: Colors.grey,
-                              fontSize: 13,
-                            ),
-                          ),
-                          const SizedBox(height: 4),
-                          const Text(
-                            'Tekan untuk membuka Google Maps',
-                            style: TextStyle(
-                              color: AppTheme.primaryRed,
-                              fontSize: 12,
-                            ),
-                          ),
-                        ],
                       ),
-                    ),
-                    const Icon(
-                      Icons.open_in_new,
-                      size: 18,
-                      color: AppTheme.primaryRed,
-                    ),
-                  ],
-                ),
-              ),
-            ),
-
-            const SizedBox(height: 8),
-
-            SizedBox(
-              width: double.infinity,
-              child: OutlinedButton.icon(
-                onPressed: () => _openMap(context, data),
-                icon: const Icon(Icons.directions_outlined),
-                label: const Text('Buka Lokasi di Google Maps'),
-                style: OutlinedButton.styleFrom(
-                  foregroundColor: AppTheme.primaryRed,
-                ),
-              ),
-            ),
-          ] else ...[
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.all(20),
-              decoration: BoxDecoration(
-                color: Colors.orange.shade50,
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(
-                  color: Colors.orange.shade200,
-                ),
-              ),
-              child: const Column(
-                children: [
-                  Icon(
-                    Icons.location_off_outlined,
-                    size: 42,
-                    color: Colors.orange,
-                  ),
-                  SizedBox(height: 10),
-                  Text(
-                    'Koordinat lokasi belum tersedia',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      fontWeight: FontWeight.bold,
-                      color: AppTheme.darkGrey,
-                    ),
-                  ),
-                  SizedBox(height: 6),
-                  Text(
-                    'Admin perlu mengisi Latitude dan Longitude '
-                    'pada data gempa agar titik lokasi dapat '
-                    'ditampilkan di peta.',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      fontSize: 13,
-                      color: AppTheme.darkGrey,
-                      height: 1.4,
-                    ),
+                    ],
                   ),
                 ],
               ),
             ),
+          ),
+          const SizedBox(height: 7),
+          const Align(
+            alignment: Alignment.centerRight,
+            child: Text(
+              '© OpenStreetMap contributors',
+              style: TextStyle(
+                color: AppTheme.mediumGrey,
+                fontSize: 10,
+              ),
+            ),
+          ),
+          const SizedBox(height: 12),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Icon(
+                Icons.location_on_outlined,
+                color: AppTheme.primaryRed,
+                size: 20,
+              ),
+              const SizedBox(width: 9),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      data.displayLocation,
+                      style: const TextStyle(
+                        color: AppTheme.navy,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    const SizedBox(height: 3),
+                    Text(
+                      data.displayRegion,
+                      style: const TextStyle(
+                        color: AppTheme.mediumGrey,
+                        fontSize: 12,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 14),
+          SizedBox(
+            width: double.infinity,
+            child: OutlinedButton.icon(
+              onPressed: () => _openMap(context, data),
+              icon: const Icon(Icons.directions_outlined, size: 18),
+              label: const Text('Buka di Google Maps'),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _summaryItem({
+    required IconData icon,
+    required String label,
+    required String value,
+  }) {
+    return Expanded(
+      child: Container(
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(
+          color: AppTheme.white,
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: AppTheme.borderGrey),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Icon(icon, color: AppTheme.mediumGrey, size: 20),
+            const SizedBox(height: 10),
+            Text(
+              label,
+              style: const TextStyle(
+                fontSize: 11,
+                color: AppTheme.mediumGrey,
+              ),
+            ),
+            const SizedBox(height: 5),
+            Text(
+              value,
+              style: const TextStyle(
+                fontSize: 13,
+                color: AppTheme.navy,
+                fontWeight: FontWeight.w700,
+                height: 1.35,
+              ),
+            ),
           ],
+        ),
+      ),
+    );
+  }
+
+  Widget _infoRow(String label, String value) {
+    final safeValue =
+        value.trim().isEmpty ? 'Belum tersedia' : value.trim();
+
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 15),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            label,
+            style: const TextStyle(
+              fontSize: 12,
+              color: AppTheme.mediumGrey,
+              fontWeight: FontWeight.w500,
+            ),
+          ),
+          const SizedBox(height: 5),
+          Text(
+            safeValue,
+            style: const TextStyle(
+              fontSize: 14,
+              color: AppTheme.darkGrey,
+              height: 1.45,
+            ),
+          ),
         ],
       ),
     );
@@ -366,67 +388,137 @@ class EarthquakeDetailScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final data = _resolveEarthquake(context);
+    final isSimulation = data.source.toLowerCase().contains('simulasi');
 
     return Scaffold(
       backgroundColor: AppTheme.lightGrey,
       appBar: AppBar(
-        title: const Text(
-          'Detail Informasi Gempa',
-          style: TextStyle(fontWeight: FontWeight.bold),
-        ),
+        title: const Text('Detail Gempa'),
       ),
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
-            padding: const EdgeInsets.all(20),
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 28),
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 640),
               child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Container(
+                    width: double.infinity,
                     padding: const EdgeInsets.all(20),
                     decoration: BoxDecoration(
-                      color: AppTheme.primaryRed,
-                      borderRadius: BorderRadius.circular(16),
+                      color: AppTheme.navy,
+                      borderRadius: BorderRadius.circular(18),
                     ),
                     child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Icon(
-                          Icons.public,
-                          size: 56,
-                          color: AppTheme.white,
+                        Row(
+                          children: [
+                            const Icon(
+                              Icons.public,
+                              color: Colors.white70,
+                              size: 18,
+                            ),
+                            const SizedBox(width: 8),
+                            const Expanded(
+                              child: Text(
+                                'INFORMASI KEJADIAN GEMPA',
+                                style: TextStyle(
+                                  color: Colors.white70,
+                                  fontSize: 11,
+                                  letterSpacing: 0.8,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ),
+                            if (isSimulation)
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 9,
+                                  vertical: 5,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: Colors.white.withValues(alpha: 0.14),
+                                  borderRadius: BorderRadius.circular(20),
+                                ),
+                                child: const Text(
+                                  'SIMULASI',
+                                  style: TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 9,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                              ),
+                          ],
                         ),
+                        const SizedBox(height: 20),
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.end,
+                          children: [
+                            Text(
+                              data.magnitude.isFinite && data.magnitude > 0
+                                  ? data.magnitude.toStringAsFixed(1)
+                                  : '-',
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 48,
+                                height: 1,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                            const Padding(
+                              padding: EdgeInsets.only(bottom: 5, left: 9),
+                              child: Text(
+                                'Magnitudo',
+                                style: TextStyle(
+                                  color: Colors.white70,
+                                  fontSize: 13,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 18),
+                        const Divider(color: Colors.white24),
                         const SizedBox(height: 12),
                         Text(
-                          data.magnitude.isFinite && data.magnitude > 0
-                              ? 'Magnitudo ${data.magnitude.toStringAsFixed(1)}'
-                              : 'Magnitudo -',
-                          textAlign: TextAlign.center,
-                          style: const TextStyle(
-                            fontSize: 24,
-                            fontWeight: FontWeight.bold,
-                            color: AppTheme.white,
-                          ),
-                        ),
-                        const SizedBox(height: 6),
-                        Text(
                           data.displayLocation,
-                          textAlign: TextAlign.center,
                           style: const TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w600,
-                            color: AppTheme.white,
+                            color: Colors.white,
+                            fontSize: 17,
+                            fontWeight: FontWeight.w700,
                           ),
                         ),
-                        const SizedBox(height: 4),
+                        const SizedBox(height: 5),
                         Text(
                           data.displayRegion,
-                          textAlign: TextAlign.center,
                           style: const TextStyle(
-                            fontSize: 13.5,
                             color: Colors.white70,
+                            fontSize: 13,
                           ),
+                        ),
+                        const SizedBox(height: 12),
+                        Row(
+                          children: [
+                            const Icon(
+                              Icons.access_time,
+                              size: 15,
+                              color: Colors.white70,
+                            ),
+                            const SizedBox(width: 7),
+                            Expanded(
+                              child: Text(
+                                data.formattedDateTime,
+                                style: const TextStyle(
+                                  color: Colors.white70,
+                                  fontSize: 12,
+                                ),
+                              ),
+                            ),
+                          ],
                         ),
                       ],
                     ),
@@ -434,237 +526,92 @@ class EarthquakeDetailScreen extends StatelessWidget {
 
                   const SizedBox(height: 16),
 
-                  LayoutBuilder(
-                    builder: (context, constraints) {
-                      final isCompact = constraints.maxWidth < 340;
-
-                      if (isCompact) {
-                        return Column(
-                          children: [
-                            _SummaryTile(
-                              icon: Icons.vertical_align_bottom,
-                              label: 'Kedalaman',
-                              value: data.formattedDepth,
-                            ),
-                            const SizedBox(height: 12),
-                            _SummaryTile(
-                              icon: Icons.waves_outlined,
-                              label: 'Potensi Tsunami',
-                              value: data.displayTsunamiPotential,
-                            ),
-                          ],
-                        );
-                      }
-
-                      return Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Expanded(
-                            child: _SummaryTile(
-                              icon: Icons.vertical_align_bottom,
-                              label: 'Kedalaman',
-                              value: data.formattedDepth,
-                            ),
-                          ),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: _SummaryTile(
-                              icon: Icons.waves_outlined,
-                              label: 'Potensi Tsunami',
-                              value: data.displayTsunamiPotential,
-                            ),
-                          ),
-                        ],
-                      );
-                    },
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      _summaryItem(
+                        icon: Icons.vertical_align_bottom,
+                        label: 'Kedalaman',
+                        value: data.formattedDepth,
+                      ),
+                      const SizedBox(width: 12),
+                      _summaryItem(
+                        icon: Icons.waves_outlined,
+                        label: 'Potensi tsunami',
+                        value: data.displayTsunamiPotential,
+                      ),
+                    ],
                   ),
 
                   const SizedBox(height: 16),
 
-                  // Peta lokasi gempa
                   _buildMapSection(context, data),
 
                   const SizedBox(height: 16),
 
-                  Container(
-                    padding: const EdgeInsets.all(18),
-                    decoration: BoxDecoration(
-                      color: AppTheme.white,
-                      borderRadius: BorderRadius.circular(16),
-                      border: Border.all(
-                        color: Colors.grey.shade200,
-                      ),
-                    ),
+                  _sectionCard(
+                    title: 'Rincian Kejadian',
+                    icon: Icons.description_outlined,
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text(
-                          'Rincian Kejadian',
-                          style: TextStyle(
-                            fontSize: 17,
-                            fontWeight: FontWeight.bold,
-                            color: AppTheme.darkGrey,
-                          ),
-                        ),
-                        const Divider(height: 24),
-                        _buildInfo('Lokasi', data.displayLocation),
-                        _buildInfo('Wilayah', data.displayRegion),
-                        _buildInfo(
-                          'Tanggal dan Waktu',
-                          data.formattedDateTime,
-                        ),
-                        _buildInfo('Kedalaman', data.formattedDepth),
-                        _buildInfo(
-                          'Potensi Tsunami',
+                        _infoRow('Lokasi', data.displayLocation),
+                        _infoRow('Wilayah', data.displayRegion),
+                        _infoRow('Tanggal dan waktu', data.formattedDateTime),
+                        _infoRow('Magnitudo', data.formattedMagnitude),
+                        _infoRow('Kedalaman', data.formattedDepth),
+                        _infoRow(
+                          'Potensi tsunami',
                           data.displayTsunamiPotential,
                         ),
-                        _buildInfo('Deskripsi', data.description),
-                        _buildInfo('Dampak', data.impact),
-                        _buildInfo(
-                          'Sumber Informasi',
-                          data.source,
-                          showDivider: false,
-                        ),
+                        _infoRow('Deskripsi', data.description),
+                        _infoRow('Informasi dampak', data.impact),
+                        _infoRow('Sumber informasi', data.source),
                       ],
                     ),
                   ),
 
-                  const SizedBox(height: 16),
-
-                  Container(
-                    width: double.infinity,
-                    padding: const EdgeInsets.all(14),
-                    decoration: BoxDecoration(
-                      color: Colors.orange.shade50,
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(
-                        color: Colors.orange.shade200,
-                      ),
-                    ),
-                    child: const Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Icon(
-                          Icons.info_outline,
-                          color: Colors.orange,
-                          size: 20,
+                  if (isSimulation) ...[
+                    const SizedBox(height: 16),
+                    Container(
+                      padding: const EdgeInsets.all(14),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFFFF7E8),
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(
+                          color: const Color(0xFFF0D9A8),
                         ),
-                        SizedBox(width: 10),
-                        Expanded(
-                          child: Text(
-                            'Perhatian: Informasi yang ditampilkan saat ini '
-                            'merupakan data simulasi untuk keperluan demonstrasi '
-                            'aplikasi SIGAP, bukan data gempa aktual.',
-                            style: TextStyle(
-                              fontSize: 13,
-                              color: AppTheme.darkGrey,
-                              height: 1.45,
+                      ),
+                      child: const Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Icon(
+                            Icons.info_outline,
+                            color: Color(0xFF9A6A18),
+                            size: 20,
+                          ),
+                          SizedBox(width: 10),
+                          Expanded(
+                            child: Text(
+                              'Informasi ini merupakan data simulasi untuk '
+                              'keperluan demonstrasi aplikasi SIGAP, bukan '
+                              'data kejadian gempa aktual.',
+                              style: TextStyle(
+                                color: AppTheme.darkGrey,
+                                fontSize: 12,
+                                height: 1.5,
+                              ),
                             ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
-                  ),
+                  ],
                 ],
               ),
             ),
           ),
         ),
-      ),
-    );
-  }
-
-  Widget _buildInfo(
-    String title,
-    String value, {
-    bool showDivider = true,
-  }) {
-    final safeValue =
-        value.trim().isEmpty ? 'Belum tersedia' : value.trim();
-
-    return Padding(
-      padding: EdgeInsets.only(bottom: showDivider ? 4 : 0),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            title,
-            style: const TextStyle(
-              fontWeight: FontWeight.bold,
-              fontSize: 13.5,
-              color: Colors.grey,
-            ),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            safeValue,
-            style: const TextStyle(
-              fontSize: 14.5,
-              color: AppTheme.darkGrey,
-              height: 1.45,
-            ),
-          ),
-          if (showDivider) const Divider(height: 22),
-        ],
-      ),
-    );
-  }
-}
-
-class _SummaryTile extends StatelessWidget {
-  final IconData icon;
-  final String label;
-  final String value;
-
-  const _SummaryTile({
-    required this.icon,
-    required this.label,
-    required this.value,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: AppTheme.white,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: Colors.grey.shade200),
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Icon(
-            icon,
-            size: 20,
-            color: AppTheme.primaryRed,
-          ),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  label,
-                  style: const TextStyle(
-                    fontSize: 12,
-                    color: Colors.grey,
-                  ),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  value,
-                  style: const TextStyle(
-                    fontSize: 13.5,
-                    fontWeight: FontWeight.bold,
-                    color: AppTheme.darkGrey,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
       ),
     );
   }

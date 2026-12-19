@@ -1,3 +1,4 @@
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -20,13 +21,14 @@ class AdminProfileScreen extends StatelessWidget {
     this.showAppBar = false,
   });
 
-  /// Menampilkan dialog konfirmasi logout lalu membersihkan stack navigasi
-  /// agar admin tidak dapat kembali ke halaman admin lewat tombol back.
   static Future<void> showLogoutDialog(BuildContext context) async {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) {
         return AlertDialog(
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
           title: const Row(
             children: [
               Icon(Icons.logout, color: AppTheme.primaryRed),
@@ -45,17 +47,18 @@ class AdminProfileScreen extends StatelessWidget {
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(dialogContext, false),
-              child: const Text('BATAL'),
+              child: const Text(
+                'BATAL',
+                style: TextStyle(color: AppTheme.mediumGrey),
+              ),
             ),
             ElevatedButton(
               onPressed: () => Navigator.pop(dialogContext, true),
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppTheme.primaryRed,
                 foregroundColor: AppTheme.white,
-                minimumSize: const Size(0, 42),
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 16,
-                  vertical: 10,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(10),
                 ),
               ),
               child: const Text(
@@ -91,6 +94,7 @@ class AdminProfileScreen extends StatelessWidget {
       final waiting = reports
           .where((report) => report.status == 'Menunggu Verifikasi')
           .length;
+
       return (total: reports.length, waiting: waiting);
     } on ProviderNotFoundException {
       return (total: 0, waiting: 0);
@@ -120,185 +124,252 @@ class AdminProfileScreen extends StatelessWidget {
     final hasReportProvider = _hasProvider<ReportProvider>(context);
     final hasEvacuationProvider = _hasProvider<EvacuationProvider>(context);
 
-    final totalEarthquakes = hasEarthquakeProvider
-        ? _readEarthquakeCount(context)
-        : 0;
+    final totalEarthquakes =
+        hasEarthquakeProvider ? _readEarthquakeCount(context) : 0;
+
     final reportStats = hasReportProvider
         ? _readReportStats(context)
         : (total: 0, waiting: 0);
-    final totalEvacuations = hasEvacuationProvider
-        ? _readEvacuationCount(context)
-        : 0;
+
+    final totalEvacuations =
+        hasEvacuationProvider ? _readEvacuationCount(context) : 0;
 
     final displayName = (adminName != null && adminName!.trim().isNotEmpty)
         ? adminName!.trim()
         : 'Admin SIGAP';
 
     final body = SafeArea(
-      child: Align(
-        alignment: Alignment.topCenter,
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(20),
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.all(20),
+        child: Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 600),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
+                // HEADER PROFIL
                 Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 20,
-                    vertical: 24,
-                  ),
+                  padding: const EdgeInsets.all(22),
                   decoration: BoxDecoration(
-                    color: AppTheme.white,
-                    borderRadius: BorderRadius.circular(16),
-                    border: Border.all(color: Colors.grey.shade200),
+                    color: AppTheme.navy,
+                    borderRadius: BorderRadius.circular(18),
                   ),
                   child: Column(
                     children: [
-                      const CircleAvatar(
-                        radius: 46,
-                        backgroundColor: Color(0xFFFFCDD2),
-                        child: Icon(
-                          Icons.admin_panel_settings,
-                          size: 52,
-                          color: AppTheme.primaryRed,
+                      Container(
+                        padding: const EdgeInsets.all(5),
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          border: Border.all(
+                            color: AppTheme.white.withValues(alpha: 0.4),
+                            width: 2,
+                          ),
+                        ),
+                        child: const CircleAvatar(
+                          radius: 42,
+                          backgroundColor: AppTheme.white,
+                          child: Icon(
+                            Icons.admin_panel_settings_rounded,
+                            size: 46,
+                            color: AppTheme.primaryRed,
+                          ),
                         ),
                       ),
-                      const SizedBox(height: 14),
+                      const SizedBox(height: 15),
                       Text(
                         displayName,
                         textAlign: TextAlign.center,
                         style: const TextStyle(
                           fontSize: 21,
                           fontWeight: FontWeight.bold,
-                          color: AppTheme.darkGrey,
+                          color: AppTheme.white,
                         ),
                       ),
-                      const SizedBox(height: 4),
+                      const SizedBox(height: 6),
                       Text(
                         adminEmail,
                         textAlign: TextAlign.center,
                         style: TextStyle(
-                          fontSize: 14,
-                          color: Colors.grey.shade700,
+                          fontSize: 13,
+                          color: AppTheme.white.withValues(alpha: 0.8),
                         ),
                       ),
-                      const SizedBox(height: 10),
+                      const SizedBox(height: 13),
                       Container(
                         padding: const EdgeInsets.symmetric(
-                          horizontal: 12,
-                          vertical: 5,
+                          horizontal: 14,
+                          vertical: 7,
                         ),
                         decoration: BoxDecoration(
-                          color: const Color(0xFFFFEBEE),
+                          color: AppTheme.primaryRed,
                           borderRadius: BorderRadius.circular(20),
-                          border: Border.all(color: const Color(0xFFFFCDD2)),
                         ),
-                        child: const Text(
-                          'Administrator',
-                          style: TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w600,
-                            color: AppTheme.primaryRed,
+                        child: const Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              Icons.verified_user,
+                              color: AppTheme.white,
+                              size: 15,
+                            ),
+                            SizedBox(width: 6),
+                            Text(
+                              'ADMINISTRATOR',
+                              style: TextStyle(
+                                color: AppTheme.white,
+                                fontSize: 11,
+                                fontWeight: FontWeight.bold,
+                                letterSpacing: 0.5,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+
+                const SizedBox(height: 22),
+
+                // INFORMASI AKUN
+                _sectionTitle(
+                  icon: Icons.account_circle_outlined,
+                  title: 'Informasi Akun',
+                ),
+                const SizedBox(height: 12),
+                _infoCard(
+                  children: [
+                    _adminInfoTile(
+                      icon: Icons.person_outline,
+                      title: 'Nama Admin',
+                      subtitle: displayName,
+                    ),
+                    _adminInfoTile(
+                      icon: Icons.email_outlined,
+                      title: 'Email Akun',
+                      subtitle: adminEmail,
+                    ),
+                    _adminInfoTile(
+                      icon: Icons.verified_user_outlined,
+                      title: 'Peran Akun',
+                      subtitle: 'Administrator SIGAP',
+                    ),
+                    _adminInfoTile(
+                      icon: Icons.storage_outlined,
+                      title: 'Status Autentikasi & Data',
+                      subtitle: 'Mode Simulasi (memori lokal)',
+                      showDivider: false,
+                    ),
+                  ],
+                ),
+
+                const SizedBox(height: 22),
+
+                // RINGKASAN DATA
+                _sectionTitle(
+                  icon: Icons.analytics_outlined,
+                  title: 'Ringkasan Data Dikelola',
+                ),
+                const SizedBox(height: 12),
+
+                Row(
+                  children: [
+                    if (hasEarthquakeProvider)
+                      Expanded(
+                        child: _statCard(
+                          icon: Icons.public,
+                          title: 'Data Gempa',
+                          value: '$totalEarthquakes',
+                          color: AppTheme.primaryRed,
+                        ),
+                      ),
+                    if (hasEarthquakeProvider && hasReportProvider)
+                      const SizedBox(width: 10),
+                    if (hasReportProvider)
+                      Expanded(
+                        child: _statCard(
+                          icon: Icons.assignment_outlined,
+                          title: 'Laporan',
+                          value: '${reportStats.total}',
+                          color: AppTheme.navy,
+                        ),
+                      ),
+                    if ((hasEarthquakeProvider || hasReportProvider) &&
+                        hasEvacuationProvider)
+                      const SizedBox(width: 10),
+                    if (hasEvacuationProvider)
+                      Expanded(
+                        child: _statCard(
+                          icon: Icons.location_on_outlined,
+                          title: 'Evakuasi',
+                          value: '$totalEvacuations',
+                          color: AppTheme.success,
+                        ),
+                      ),
+                  ],
+                ),
+
+                if (hasReportProvider) ...[
+                  const SizedBox(height: 12),
+                  Container(
+                    padding: const EdgeInsets.all(15),
+                    decoration: BoxDecoration(
+                      color: AppTheme.white,
+                      borderRadius: BorderRadius.circular(14),
+                      border: Border.all(color: AppTheme.borderGrey),
+                    ),
+                    child: Row(
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.all(10),
+                          decoration: BoxDecoration(
+                            color: AppTheme.warning.withValues(alpha: 0.12),
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                          child: const Icon(
+                            Icons.pending_actions,
+                            color: AppTheme.warning,
+                            size: 23,
                           ),
                         ),
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 16),
-                Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(
-                    color: AppTheme.white,
-                    borderRadius: BorderRadius.circular(14),
-                    border: Border.all(color: Colors.grey.shade200),
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const Text(
-                        'Informasi Akun Admin',
-                        style: TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.bold,
-                          color: AppTheme.darkGrey,
+                        const SizedBox(width: 12),
+                        const Expanded(
+                          child: Text(
+                            'Laporan Menunggu Verifikasi',
+                            style: TextStyle(
+                              color: AppTheme.darkGrey,
+                              fontSize: 13,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
                         ),
-                      ),
-                      const Divider(height: 24),
-                      _adminInfoTile(
-                        icon: Icons.verified_user_outlined,
-                        title: 'Peran Akun',
-                        subtitle: 'Administrator SIGAP',
-                      ),
-                      _adminInfoTile(
-                        icon: Icons.email_outlined,
-                        title: 'Email Akun',
-                        subtitle: adminEmail,
-                      ),
-                      _adminInfoTile(
-                        icon: Icons.storage_outlined,
-                        title: 'Status Autentikasi & Data',
-                        subtitle: 'Mode Simulasi (memori lokal)',
-                      ),
-                    ],
+                        Text(
+                          '${reportStats.waiting}',
+                          style: const TextStyle(
+                            fontSize: 20,
+                            fontWeight: FontWeight.bold,
+                            color: AppTheme.warning,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
-                ),
-                const SizedBox(height: 16),
-                Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(
-                    color: AppTheme.white,
-                    borderRadius: BorderRadius.circular(14),
-                    border: Border.all(color: Colors.grey.shade200),
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const Text(
-                        'Ringkasan Data Dikelola',
-                        style: TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.bold,
-                          color: AppTheme.darkGrey,
-                        ),
-                      ),
-                      const Divider(height: 24),
-                      if (hasEarthquakeProvider)
-                        _adminInfoTile(
-                          icon: Icons.public,
-                          title: 'Total Data Informasi Gempa',
-                          subtitle: '$totalEarthquakes data aktif',
-                        ),
-                      if (hasReportProvider)
-                        _adminInfoTile(
-                          icon: Icons.fact_check_outlined,
-                          title: 'Laporan Pengguna',
-                          subtitle:
-                              '${reportStats.total} laporan (${reportStats.waiting} menunggu verifikasi)',
-                        ),
-                      if (hasEvacuationProvider)
-                        _adminInfoTile(
-                          icon: Icons.location_on_outlined,
-                          title: 'Total Lokasi Evakuasi',
-                          subtitle: '$totalEvacuations lokasi terdaftar',
-                        ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 20),
+                ],
+
+                const SizedBox(height: 24),
+
+                // TOMBOL LOGOUT
                 SizedBox(
-                  width: double.infinity,
-                  height: 50,
+                  height: 52,
                   child: OutlinedButton.icon(
                     onPressed: () => showLogoutDialog(context),
-                    icon: const Icon(Icons.logout),
+                    icon: const Icon(Icons.logout_rounded),
                     label: const Text(
-                      'KELUAR ADMIN',
-                      style: TextStyle(fontWeight: FontWeight.bold),
+                      'KELUAR DARI PANEL ADMIN',
+                      style: TextStyle(
+                        fontWeight: FontWeight.bold,
+                        letterSpacing: 0.3,
+                      ),
                     ),
                     style: OutlinedButton.styleFrom(
                       foregroundColor: AppTheme.primaryRed,
@@ -312,12 +383,18 @@ class AdminProfileScreen extends StatelessWidget {
                     ),
                   ),
                 ),
-                const SizedBox(height: 8),
+
+                const SizedBox(height: 12),
                 const Text(
-                  'Setelah keluar, Anda harus masuk kembali untuk mengakses Panel Admin.',
+                  'Setelah keluar, Anda harus masuk kembali untuk mengakses Panel Admin SIGAP.',
                   textAlign: TextAlign.center,
-                  style: TextStyle(fontSize: 12, color: Colors.grey),
+                  style: TextStyle(
+                    fontSize: 11,
+                    height: 1.5,
+                    color: AppTheme.mediumGrey,
+                  ),
                 ),
+                const SizedBox(height: 12),
               ],
             ),
           ),
@@ -348,33 +425,123 @@ class AdminProfileScreen extends StatelessWidget {
     );
   }
 
+  Widget _sectionTitle({
+    required IconData icon,
+    required String title,
+  }) {
+    return Row(
+      children: [
+        Icon(icon, color: AppTheme.primaryRed, size: 21),
+        const SizedBox(width: 9),
+        Text(
+          title,
+          style: const TextStyle(
+            fontSize: 16,
+            fontWeight: FontWeight.bold,
+            color: AppTheme.navy,
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _infoCard({required List<Widget> children}) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 5),
+      decoration: BoxDecoration(
+        color: AppTheme.white,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: AppTheme.borderGrey),
+      ),
+      child: Column(children: children),
+    );
+  }
+
+  Widget _statCard({
+    required IconData icon,
+    required String title,
+    required String value,
+    required Color color,
+  }) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 15),
+      decoration: BoxDecoration(
+        color: AppTheme.white,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: AppTheme.borderGrey),
+      ),
+      child: Column(
+        children: [
+          Icon(icon, color: color, size: 25),
+          const SizedBox(height: 9),
+          Text(
+            value,
+            style: TextStyle(
+              fontSize: 23,
+              fontWeight: FontWeight.bold,
+              color: color,
+            ),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            title,
+            textAlign: TextAlign.center,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(
+              fontSize: 11,
+              color: AppTheme.mediumGrey,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   Widget _adminInfoTile({
     required IconData icon,
     required String title,
     required String subtitle,
+    bool showDivider = true,
   }) {
-    return ListTile(
-      contentPadding: EdgeInsets.zero,
-      leading: Container(
-        padding: const EdgeInsets.all(8),
-        decoration: BoxDecoration(
-          color: const Color(0xFFFFEBEE),
-          borderRadius: BorderRadius.circular(10),
+    return Column(
+      children: [
+        ListTile(
+          contentPadding: const EdgeInsets.symmetric(vertical: 3),
+          minLeadingWidth: 38,
+          leading: Container(
+            width: 38,
+            height: 38,
+            decoration: BoxDecoration(
+              color: AppTheme.lightGrey,
+              borderRadius: BorderRadius.circular(10),
+            ),
+            child: Icon(
+              icon,
+              color: AppTheme.navy,
+              size: 21,
+            ),
+          ),
+          title: Text(
+            title,
+            style: const TextStyle(
+              fontSize: 13,
+              fontWeight: FontWeight.w600,
+              color: AppTheme.darkGrey,
+            ),
+          ),
+          subtitle: Text(
+            subtitle,
+            style: const TextStyle(
+              fontSize: 12,
+              color: AppTheme.mediumGrey,
+            ),
+          ),
         ),
-        child: Icon(icon, color: AppTheme.primaryRed, size: 22),
-      ),
-      title: Text(
-        title,
-        style: const TextStyle(
-          fontWeight: FontWeight.w600,
-          fontSize: 14,
-          color: AppTheme.darkGrey,
-        ),
-      ),
-      subtitle: Text(
-        subtitle,
-        style: TextStyle(fontSize: 13, color: Colors.grey.shade700),
-      ),
+        if (showDivider)
+          const Divider(height: 1, color: AppTheme.borderGrey),
+      ],
     );
   }
 }

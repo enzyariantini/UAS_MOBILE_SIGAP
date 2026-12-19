@@ -1,10 +1,346 @@
-
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/theme/app_theme.dart';
+import '../../auth/screens/login_screen.dart';
 import '../../earthquake/models/earthquake_model.dart';
 import '../../earthquake/providers/earthquake_provider.dart';
+
+class AdminEarthquakeScreen extends StatelessWidget {
+  final bool showAppBar;
+
+  const AdminEarthquakeScreen({
+    super.key,
+    this.showAppBar = true,
+  });
+
+  Future<void> _addEarthquake(BuildContext context) async {
+    await Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => const AdminEarthquakeFormScreen(),
+      ),
+    );
+  }
+
+  Future<void> _editEarthquake(
+    BuildContext context,
+    EarthquakeModel earthquake,
+  ) async {
+    await Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => AdminEarthquakeFormScreen(
+          earthquake: earthquake,
+        ),
+      ),
+    );
+  }
+
+  Future<void> _deleteEarthquake(
+    BuildContext context,
+    EarthquakeModel earthquake,
+  ) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Hapus Data Gempa?'),
+        content: Text(
+          'Apakah kamu yakin ingin menghapus data gempa '
+          '${earthquake.location}?',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const Text('BATAL'),
+          ),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(
+              backgroundColor: AppTheme.primaryRed,
+              foregroundColor: AppTheme.white,
+            ),
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: const Text('YA, HAPUS'),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmed != true || !context.mounted) return;
+
+    final provider = context.read<EarthquakeProvider>();
+    final messenger = ScaffoldMessenger.of(context);
+    final success = provider.deleteEarthquake(earthquake.id);
+
+    messenger.showSnackBar(
+      SnackBar(
+        content: Text(
+          success
+              ? 'Data gempa berhasil dihapus.'
+              : 'Data gempa gagal dihapus.',
+        ),
+      ),
+    );
+  }
+
+  void _logout(BuildContext context) {
+    Navigator.pushAndRemoveUntil(
+      context,
+      MaterialPageRoute(
+        builder: (_) => const LoginScreen(),
+      ),
+      (route) => false,
+    );
+  }
+
+  Widget _buildMetaChip({
+    required IconData icon,
+    required String label,
+  }) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+      decoration: BoxDecoration(
+        color: AppTheme.lightGrey,
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: AppTheme.borderGrey),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(
+            icon,
+            size: 15,
+            color: AppTheme.navy,
+          ),
+          const SizedBox(width: 6),
+          Text(
+            label,
+            style: const TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.w600,
+              color: AppTheme.navy,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final earthquakes =
+        context.watch<EarthquakeProvider>().earthquakes;
+
+    return Scaffold(
+      backgroundColor: AppTheme.lightGrey,
+      appBar: showAppBar
+          ? AppBar(
+              automaticallyImplyLeading: false,
+              title: const Text(
+                'Pengelolaan Data Gempa',
+                style: TextStyle(
+                  fontWeight: FontWeight.bold,
+                  color: AppTheme.navy,
+                ),
+              ),
+              actions: [
+                IconButton(
+                  tooltip: 'Keluar Admin',
+                  onPressed: () => _logout(context),
+                  icon: const Icon(Icons.logout_rounded),
+                ),
+              ],
+            )
+          : null,
+      body: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 12),
+            child: SizedBox(
+              width: double.infinity,
+              height: 48,
+              child: ElevatedButton.icon(
+                onPressed: () => _addEarthquake(context),
+                icon: const Icon(Icons.add_rounded),
+                label: const Text(
+                  'Tambah Informasi Gempa',
+                  style: TextStyle(fontWeight: FontWeight.bold),
+                ),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppTheme.primaryRed,
+                  foregroundColor: AppTheme.white,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                ),
+              ),
+            ),
+          ),
+          Expanded(
+            child: earthquakes.isEmpty
+                ? Center(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          Icons.public_off_rounded,
+                          size: 54,
+                          color: AppTheme.mediumGrey,
+                        ),
+                        const SizedBox(height: 12),
+                        const Text(
+                          'Belum ada data gempa.',
+                          style: TextStyle(
+                            color: AppTheme.darkGrey,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                        const SizedBox(height: 5),
+                        const Text(
+                          'Tekan tombol tambah untuk memasukkan data.',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            color: AppTheme.mediumGrey,
+                            fontSize: 12,
+                          ),
+                        ),
+                      ],
+                    ),
+                  )
+                : ListView.builder(
+                    padding: const EdgeInsets.fromLTRB(16, 4, 16, 20),
+                    itemCount: earthquakes.length,
+                    itemBuilder: (context, index) {
+                      final earthquake = earthquakes[index];
+
+                      return Container(
+                        margin: const EdgeInsets.only(bottom: 12),
+                        padding: const EdgeInsets.all(16),
+                        decoration: BoxDecoration(
+                          color: AppTheme.white,
+                          borderRadius: BorderRadius.circular(14),
+                          border: Border.all(
+                            color: AppTheme.borderGrey,
+                          ),
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Container(
+                                  width: 42,
+                                  height: 42,
+                                  decoration: BoxDecoration(
+                                    color: AppTheme.primaryRed.withValues(
+                                      alpha: 0.10,
+                                    ),
+                                    borderRadius: BorderRadius.circular(12),
+                                  ),
+                                  child: const Icon(
+                                    Icons.public_rounded,
+                                    color: AppTheme.primaryRed,
+                                  ),
+                                ),
+                                const SizedBox(width: 12),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        earthquake.location,
+                                        style: const TextStyle(
+                                          color: AppTheme.navy,
+                                          fontSize: 15,
+                                          fontWeight: FontWeight.bold,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 4),
+                                      Text(
+                                        earthquake.region,
+                                        style: const TextStyle(
+                                          color: AppTheme.mediumGrey,
+                                          fontSize: 12,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 14),
+                            Wrap(
+                              spacing: 8,
+                              runSpacing: 8,
+                              children: [
+                                _buildMetaChip(
+                                  icon: Icons.speed_outlined,
+                                  label: 'M ${earthquake.formattedMagnitude}',
+                                ),
+                                _buildMetaChip(
+                                  icon: Icons.vertical_align_bottom_outlined,
+                                  label: earthquake.formattedDepth,
+                                ),
+                                _buildMetaChip(
+                                  icon: Icons.schedule_outlined,
+                                  label: earthquake.dateTime,
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 14),
+                            const Divider(height: 1),
+                            const SizedBox(height: 8),
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.end,
+                              children: [
+                                TextButton.icon(
+                                  onPressed: () =>
+                                      _editEarthquake(context, earthquake),
+                                  icon: const Icon(
+                                    Icons.edit_outlined,
+                                    size: 18,
+                                    color: AppTheme.navy,
+                                  ),
+                                  label: const Text(
+                                    'Edit',
+                                    style: TextStyle(
+                                      color: AppTheme.navy,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(width: 8),
+                                TextButton.icon(
+                                  onPressed: () =>
+                                      _deleteEarthquake(context, earthquake),
+                                  icon: const Icon(
+                                    Icons.delete_outline_rounded,
+                                    size: 18,
+                                    color: AppTheme.primaryRed,
+                                  ),
+                                  label: const Text(
+                                    'Hapus',
+                                    style: TextStyle(
+                                      color: AppTheme.primaryRed,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
+                      );
+                    },
+                  ),
+          ),
+        ],
+      ),
+    );
+  }
+}
 
 class AdminEarthquakeFormScreen extends StatefulWidget {
   final EarthquakeModel? earthquake;
