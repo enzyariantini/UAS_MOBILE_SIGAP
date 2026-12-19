@@ -1,23 +1,27 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/theme/app_theme.dart';
 import '../models/evacuation_location_model.dart';
 import '../providers/evacuation_provider.dart';
 import 'admin_evacuation_form_screen.dart';
+import 'evacuation_detail_screen.dart';
 
 class AdminEvacuationScreen extends StatelessWidget {
   final bool showAppBar;
 
-  const AdminEvacuationScreen({
-    super.key,
-    this.showAppBar = true,
-  });
+  const AdminEvacuationScreen({super.key, this.showAppBar = true});
 
-  void _openForm(
-    BuildContext context, {
-    EvacuationLocationModel? location,
-  }) {
+  void _openDetail(BuildContext context, EvacuationLocationModel location) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => EvacuationDetailScreen(location: location),
+      ),
+    );
+  }
+
+  void _openForm(BuildContext context, {EvacuationLocationModel? location}) {
     Navigator.push(
       context,
       MaterialPageRoute(
@@ -58,15 +62,13 @@ class AdminEvacuationScreen extends StatelessWidget {
 
     if (confirmed != true || !context.mounted) return;
 
-    final deleted = context
-        .read<EvacuationProvider>()
-        .deleteLocation(location.id);
+    final deleted = context.read<EvacuationProvider>().deleteLocation(
+      location.id,
+    );
 
     if (deleted && context.mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Lokasi berhasil dihapus (simulasi).'),
-        ),
+        const SnackBar(content: Text('Lokasi berhasil dihapus (simulasi).')),
       );
     }
   }
@@ -106,17 +108,12 @@ class AdminEvacuationScreen extends StatelessWidget {
                   decoration: BoxDecoration(
                     color: const Color(0xFFFFEBEE),
                     borderRadius: BorderRadius.circular(12),
-                    border: Border.all(
-                      color: const Color(0xFFFFCDD2),
-                    ),
+                    border: Border.all(color: const Color(0xFFFFCDD2)),
                   ),
                   child: const Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Icon(
-                        Icons.info_outline,
-                        color: AppTheme.primaryRed,
-                      ),
+                      Icon(Icons.info_outline, color: AppTheme.primaryRed),
                       SizedBox(width: 10),
                       Expanded(
                         child: Text(
@@ -177,14 +174,9 @@ class AdminEvacuationScreen extends StatelessWidget {
                       padding: const EdgeInsets.only(bottom: 14),
                       child: _EvacuationAdminCard(
                         location: location,
-                        onEdit: () => _openForm(
-                          context,
-                          location: location,
-                        ),
-                        onDelete: () => _confirmDelete(
-                          context,
-                          location,
-                        ),
+                        onTapDetail: () => _openDetail(context, location),
+                        onEdit: () => _openForm(context, location: location),
+                        onDelete: () => _confirmDelete(context, location),
                       ),
                     ),
                   ),
@@ -240,11 +232,7 @@ class AdminEvacuationScreen extends StatelessWidget {
           Text(
             'Tekan tombol tambah lokasi untuk memasukkan data lokasi evakuasi.',
             textAlign: TextAlign.center,
-            style: TextStyle(
-              color: Colors.grey,
-              fontSize: 13,
-              height: 1.4,
-            ),
+            style: TextStyle(color: Colors.grey, fontSize: 13, height: 1.4),
           ),
         ],
       ),
@@ -254,126 +242,134 @@ class AdminEvacuationScreen extends StatelessWidget {
 
 class _EvacuationAdminCard extends StatelessWidget {
   final EvacuationLocationModel location;
+  final VoidCallback onTapDetail;
   final VoidCallback onEdit;
   final VoidCallback onDelete;
 
   const _EvacuationAdminCard({
     required this.location,
+    required this.onTapDetail,
     required this.onEdit,
     required this.onDelete,
   });
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: AppTheme.white,
+    return Material(
+      color: AppTheme.white,
+      borderRadius: BorderRadius.circular(14),
+      child: InkWell(
+        onTap: onTapDetail,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: Colors.grey.shade300),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
+        child: Container(
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(color: Colors.grey.shade300),
+          ),
+          child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Container(
-                padding: const EdgeInsets.all(11),
-                decoration: BoxDecoration(
-                  color: const Color(0xFFFFEBEE),
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: const Icon(
-                  Icons.location_city,
-                  color: AppTheme.primaryRed,
-                  size: 26,
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(11),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFFFEBEE),
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: const Icon(
+                      Icons.location_city,
+                      color: AppTheme.primaryRed,
+                      size: 26,
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          location.name,
+                          style: const TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.bold,
+                            color: AppTheme.darkGrey,
+                          ),
+                        ),
+                        const SizedBox(height: 5),
+                        Text(
+                          location.address,
+                          style: const TextStyle(
+                            fontSize: 13,
+                            color: Colors.grey,
+                            height: 1.4,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const Icon(Icons.chevron_right, color: Colors.grey),
+                ],
+              ),
+              const Divider(height: 24),
+              _infoRow(
+                Icons.groups_outlined,
+                'Kapasitas: ${location.capacity} orang',
+              ),
+              const SizedBox(height: 8),
+              _infoRow(
+                Icons.medical_services_outlined,
+                'Fasilitas: ${location.facilities}',
+              ),
+              const SizedBox(height: 8),
+              _infoRow(
+                Icons.my_location,
+                'Koordinat: ${location.latitude}, ${location.longitude}',
+              ),
+              const SizedBox(height: 8),
+              Text(
+                location.description,
+                style: const TextStyle(
+                  fontSize: 13,
+                  color: AppTheme.darkGrey,
+                  height: 1.4,
                 ),
               ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      location.name,
-                      style: const TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.bold,
-                        color: AppTheme.darkGrey,
+              const Divider(height: 24),
+              Row(
+                children: [
+                  Expanded(
+                    child: OutlinedButton.icon(
+                      onPressed: onEdit,
+                      icon: const Icon(Icons.edit_outlined, size: 18),
+                      label: const Text('EDIT'),
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: AppTheme.darkGrey,
+                        side: const BorderSide(color: AppTheme.darkGrey),
+                        minimumSize: const Size(0, 44),
                       ),
                     ),
-                    const SizedBox(height: 5),
-                    Text(
-                      location.address,
-                      style: const TextStyle(
-                        fontSize: 13,
-                        color: Colors.grey,
-                        height: 1.4,
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: ElevatedButton.icon(
+                      onPressed: onDelete,
+                      icon: const Icon(Icons.delete_outline, size: 18),
+                      label: const Text('HAPUS'),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: AppTheme.primaryRed,
+                        foregroundColor: AppTheme.white,
+                        minimumSize: const Size(0, 44),
                       ),
                     ),
-                  ],
-                ),
+                  ),
+                ],
               ),
             ],
           ),
-          const Divider(height: 24),
-          _infoRow(
-            Icons.groups_outlined,
-            'Kapasitas: ${location.capacity} orang',
-          ),
-          const SizedBox(height: 8),
-          _infoRow(
-            Icons.medical_services_outlined,
-            'Fasilitas: ${location.facilities}',
-          ),
-          const SizedBox(height: 8),
-          _infoRow(
-            Icons.my_location,
-            'Koordinat: ${location.latitude}, ${location.longitude}',
-          ),
-          const SizedBox(height: 8),
-          Text(
-            location.description,
-            style: const TextStyle(
-              fontSize: 13,
-              color: AppTheme.darkGrey,
-              height: 1.4,
-            ),
-          ),
-          const Divider(height: 24),
-          Row(
-            children: [
-              Expanded(
-                child: OutlinedButton.icon(
-                  onPressed: onEdit,
-                  icon: const Icon(Icons.edit_outlined, size: 18),
-                  label: const Text('EDIT'),
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: AppTheme.darkGrey,
-                    side: const BorderSide(
-                      color: AppTheme.darkGrey,
-                    ),
-                    minimumSize: const Size(0, 44),
-                  ),
-                ),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: ElevatedButton.icon(
-                  onPressed: onDelete,
-                  icon: const Icon(Icons.delete_outline, size: 18),
-                  label: const Text('HAPUS'),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: AppTheme.primaryRed,
-                    foregroundColor: AppTheme.white,
-                    minimumSize: const Size(0, 44),
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ],
+        ),
       ),
     );
   }
@@ -382,19 +378,12 @@ class _EvacuationAdminCard extends StatelessWidget {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Icon(
-          icon,
-          size: 18,
-          color: AppTheme.primaryRed,
-        ),
+        Icon(icon, size: 18, color: AppTheme.primaryRed),
         const SizedBox(width: 8),
         Expanded(
           child: Text(
             text,
-            style: const TextStyle(
-              fontSize: 12.5,
-              color: AppTheme.darkGrey,
-            ),
+            style: const TextStyle(fontSize: 12.5, color: AppTheme.darkGrey),
           ),
         ),
       ],
