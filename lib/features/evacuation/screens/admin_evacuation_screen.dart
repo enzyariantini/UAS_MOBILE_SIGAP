@@ -1,3 +1,4 @@
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -57,7 +58,7 @@ class AdminEvacuationScreen extends StatelessWidget {
               SizedBox(width: 10),
               Expanded(
                 child: Text(
-                  'Hapus Lokasi Evakuasi',
+                  'Hapus Lokasi',
                   style: TextStyle(
                     color: AppTheme.navy,
                     fontSize: 17,
@@ -99,10 +100,9 @@ class AdminEvacuationScreen extends StatelessWidget {
 
     if (confirmed != true || !context.mounted) return;
 
-    final deleted = context
-            .read<EvacuationProvider?>()
-            ?.deleteLocation(location.id) ??
-        false;
+    final deleted = context.read<EvacuationProvider>().deleteLocation(
+          location.id,
+        );
 
     if (deleted && context.mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -273,8 +273,7 @@ class AdminEvacuationScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final evacuationProvider = context.watch<EvacuationProvider?>();
-    final locations = evacuationProvider?.locations ?? [];
+    final locations = context.watch<EvacuationProvider>().locations;
 
     final content = SafeArea(
       child: Container(
@@ -315,10 +314,10 @@ class AdminEvacuationScreen extends StatelessWidget {
                   const SizedBox(height: 22),
                   Row(
                     children: [
-                      Expanded(
+                      const Expanded(
                         child: Text(
-                          'Daftar Lokasi (${locations.length})',
-                          style: const TextStyle(
+                          'Daftar Lokasi Evakuasi',
+                          style: TextStyle(
                             fontSize: 15,
                             fontWeight: FontWeight.bold,
                             color: AppTheme.navy,

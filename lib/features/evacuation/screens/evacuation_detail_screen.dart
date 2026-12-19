@@ -259,7 +259,7 @@ class EvacuationDetailScreen extends StatelessWidget {
           _detailRow(
             Icons.groups_outlined,
             'Kapasitas',
-            'Kapasitas tersedia',
+            '${location.capacity} orang',
           ),
           _detailRow(
             Icons.medical_services_outlined,

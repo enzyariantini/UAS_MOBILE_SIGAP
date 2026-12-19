@@ -1,5 +1,4 @@
-﻿
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/theme/app_theme.dart';
@@ -26,8 +25,7 @@ class AdminDashboardScreen extends StatefulWidget {
       _AdminDashboardScreenState();
 }
 
-class _AdminDashboardScreenState
-    extends State<AdminDashboardScreen> {
+class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
   int _selectedIndex = 0;
 
   String get _displayName {
@@ -35,7 +33,8 @@ class _AdminDashboardScreenState
         widget.adminName!.trim().isNotEmpty) {
       return widget.adminName!.trim();
     }
-    return 'Admin SIGAP';
+
+    return 'Administrator';
   }
 
   void _onItemTapped(int index) {
@@ -44,44 +43,23 @@ class _AdminDashboardScreenState
     });
   }
 
-  void _openEarthquake() {
-    Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder: (_) => const AdminEarthquakeScreen(),
-      ),
-    );
-  }
-
   void _logout() {
     AdminProfileScreen.showLogoutDialog(context);
   }
 
   @override
   Widget build(BuildContext context) {
-    final reportProvider =
-        Provider.of<ReportProvider?>(context, listen: false);
-
-    final evacuationProvider =
-        Provider.of<EvacuationProvider?>(context, listen: false);
-
-    final pages = <Widget>[
+    final pages = [
       _AdminHomeTab(
         adminName: _displayName,
-        onOpenEarthquake: _openEarthquake,
+        onOpenEarthquake: () => _onItemTapped(0),
         onOpenVerification: () => _onItemTapped(1),
         onOpenEvacuation: () => _onItemTapped(2),
       ),
-      reportProvider != null
-          ? const AdminReportVerificationScreen()
-          : const _UnavailablePage(
-              message: 'Data laporan belum tersedia.',
-            ),
-      evacuationProvider != null
-          ? const AdminEvacuationScreen(showAppBar: false)
-          : const _UnavailablePage(
-              message: 'Data lokasi evakuasi belum tersedia.',
-            ),
+      const AdminReportVerificationScreen(),
+      const AdminEvacuationScreen(
+        showAppBar: false,
+      ),
       AdminProfileScreen(
         adminEmail: widget.adminEmail,
         adminName: _displayName,
@@ -90,11 +68,6 @@ class _AdminDashboardScreenState
 
     return PopScope(
       canPop: false,
-      onPopInvokedWithResult: (didPop, result) {
-        if (!didPop && _selectedIndex != 0) {
-          _onItemTapped(0);
-        }
-      },
       child: Scaffold(
         backgroundColor: AppTheme.lightGrey,
         appBar: AppBar(
@@ -105,7 +78,7 @@ class _AdminDashboardScreenState
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               const Text(
-                'Dashboard Admin',
+                'SIGAP Admin',
                 style: TextStyle(
                   fontSize: 17,
                   fontWeight: FontWeight.bold,
@@ -153,68 +126,32 @@ class _AdminDashboardScreenState
             backgroundColor: AppTheme.white,
             selectedItemColor: AppTheme.primaryRed,
             unselectedItemColor: AppTheme.mediumGrey,
-            selectedFontSize: 10,
+            selectedFontSize: 11,
             unselectedFontSize: 10,
             elevation: 0,
-            items: [
-              const BottomNavigationBarItem(
+            items: const [
+              BottomNavigationBarItem(
                 icon: Icon(Icons.dashboard_outlined),
                 activeIcon: Icon(Icons.dashboard_rounded),
                 label: 'Dashboard',
               ),
               BottomNavigationBarItem(
-                icon: const Icon(Icons.fact_check_outlined),
-                activeIcon: const Icon(Icons.fact_check_rounded),
+                icon: Icon(Icons.fact_check_outlined),
+                activeIcon: Icon(Icons.fact_check_rounded),
                 label: 'Verifikasi',
               ),
-              const BottomNavigationBarItem(
+              BottomNavigationBarItem(
                 icon: Icon(Icons.location_on_outlined),
                 activeIcon: Icon(Icons.location_on_rounded),
-                label: 'Kelola Evakuasi',
+                label: 'Evakuasi',
               ),
-              const BottomNavigationBarItem(
+              BottomNavigationBarItem(
                 icon: Icon(Icons.person_outline_rounded),
                 activeIcon: Icon(Icons.person_rounded),
-                label: 'Profil Admin',
+                label: 'Profil',
               ),
             ],
           ),
-        ),
-      ),
-    );
-  }
-}
-
-class _UnavailablePage extends StatelessWidget {
-  final String message;
-
-  const _UnavailablePage({
-    required this.message,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Icon(
-              Icons.info_outline_rounded,
-              color: AppTheme.mediumGrey,
-              size: 42,
-            ),
-            const SizedBox(height: 12),
-            Text(
-              message,
-              textAlign: TextAlign.center,
-              style: const TextStyle(
-                color: AppTheme.mediumGrey,
-                fontSize: 14,
-              ),
-            ),
-          ],
         ),
       ),
     );
@@ -236,44 +173,24 @@ class _AdminHomeTab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final earthquakeProvider =
-        Provider.of<EarthquakeProvider?>(context);
-
-    final reportProvider =
-        Provider.of<ReportProvider?>(context);
-
-    final evacuationProvider =
-        Provider.of<EvacuationProvider?>(context);
-
     final earthquakeCount =
-        earthquakeProvider?.earthquakes.length ?? 0;
-
-    final reportCount =
-        reportProvider?.reports.length ?? 0;
+        context.watch<EarthquakeProvider>().earthquakes.length;
 
     final evacuationCount =
-        evacuationProvider?.locations.length ?? 0;
+        context.watch<EvacuationProvider>().locations.length;
 
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final isSmallScreen = constraints.maxWidth < 380;
+    final reportCount =
+        context.watch<ReportProvider>().reports.length;
 
-        return SingleChildScrollView(
-          physics: const BouncingScrollPhysics(),
-          padding: EdgeInsets.fromLTRB(
-            isSmallScreen ? 12 : 16,
-            16,
-            isSmallScreen ? 12 : 16,
-            24,
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+    return Column(
+      children: [
+        Expanded(
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 12),
             children: [
               Container(
                 width: double.infinity,
-                padding: EdgeInsets.all(
-                  isSmallScreen ? 16 : 20,
-                ),
+                padding: const EdgeInsets.all(20),
                 decoration: BoxDecoration(
                   color: AppTheme.navy,
                   borderRadius: BorderRadius.circular(18),
@@ -282,14 +199,21 @@ class _AdminHomeTab extends StatelessWidget {
                   children: [
                     Expanded(
                       child: Column(
-                        crossAxisAlignment:
-                            CrossAxisAlignment.start,
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(
-                            'Halo, $adminName!',
+                          const Text(
+                            'Selamat Datang,',
                             style: TextStyle(
+                              color: Colors.white70,
+                              fontSize: 13,
+                            ),
+                          ),
+                          const SizedBox(height: 5),
+                          Text(
+                            adminName,
+                            style: const TextStyle(
                               color: AppTheme.white,
-                              fontSize: isSmallScreen ? 18 : 21,
+                              fontSize: 21,
                               fontWeight: FontWeight.bold,
                             ),
                           ),
@@ -306,28 +230,24 @@ class _AdminHomeTab extends StatelessWidget {
                         ],
                       ),
                     ),
-                    const SizedBox(width: 8),
+                    const SizedBox(width: 12),
                     Container(
-                      width: 48,
-                      height: 48,
+                      width: 58,
+                      height: 58,
                       decoration: BoxDecoration(
-                        color: Colors.white.withValues(
-                          alpha: 0.12,
-                        ),
-                        borderRadius: BorderRadius.circular(14),
+                        color: Colors.white.withValues(alpha: 0.12),
+                        borderRadius: BorderRadius.circular(16),
                       ),
                       child: const Icon(
                         Icons.admin_panel_settings_outlined,
                         color: AppTheme.white,
-                        size: 30,
+                        size: 34,
                       ),
                     ),
                   ],
                 ),
               ),
-
               const SizedBox(height: 20),
-
               const Text(
                 'Ringkasan Data',
                 style: TextStyle(
@@ -336,16 +256,14 @@ class _AdminHomeTab extends StatelessWidget {
                   fontWeight: FontWeight.bold,
                 ),
               ),
-
               const SizedBox(height: 12),
-
               GridView.count(
                 crossAxisCount: 2,
                 shrinkWrap: true,
                 physics: const NeverScrollableScrollPhysics(),
-                crossAxisSpacing: 10,
-                mainAxisSpacing: 10,
-                childAspectRatio: isSmallScreen ? 1.30 : 1.50,
+                crossAxisSpacing: 12,
+                mainAxisSpacing: 12,
+                childAspectRatio: 1.55,
                 children: [
                   _SummaryStatCard(
                     title: 'Data Gempa',
@@ -365,7 +283,7 @@ class _AdminHomeTab extends StatelessWidget {
                     icon: Icons.location_on_outlined,
                     color: AppTheme.success,
                   ),
-                  const _SummaryStatCard(
+                  _SummaryStatCard(
                     title: 'Layanan SIGAP',
                     count: 3,
                     icon: Icons.health_and_safety_outlined,
@@ -373,9 +291,7 @@ class _AdminHomeTab extends StatelessWidget {
                   ),
                 ],
               ),
-
               const SizedBox(height: 22),
-
               const Text(
                 'Menu Pengelolaan',
                 style: TextStyle(
@@ -384,9 +300,7 @@ class _AdminHomeTab extends StatelessWidget {
                   fontWeight: FontWeight.bold,
                 ),
               ),
-
               const SizedBox(height: 12),
-
               _QuickMenuCard(
                 icon: Icons.waves_rounded,
                 title: 'Kelola Data Gempa',
@@ -394,9 +308,7 @@ class _AdminHomeTab extends StatelessWidget {
                 color: AppTheme.primaryRed,
                 onTap: onOpenEarthquake,
               ),
-
               const SizedBox(height: 10),
-
               _QuickMenuCard(
                 icon: Icons.fact_check_outlined,
                 title: 'Verifikasi Laporan',
@@ -404,55 +316,50 @@ class _AdminHomeTab extends StatelessWidget {
                 color: AppTheme.navy,
                 onTap: onOpenVerification,
               ),
-
               const SizedBox(height: 10),
-
               _QuickMenuCard(
                 icon: Icons.location_on_outlined,
-                title: 'Kelola Evakuasi',
+                title: 'Kelola Lokasi Evakuasi',
                 subtitle: 'Atur informasi tempat evakuasi.',
                 color: AppTheme.success,
                 onTap: onOpenEvacuation,
               ),
-
-              const SizedBox(height: 20),
-
-              Container(
-                width: double.infinity,
-                padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(
-                  color: AppTheme.white,
-                  borderRadius: BorderRadius.circular(14),
-                  border: Border.all(
-                    color: AppTheme.borderGrey,
-                  ),
-                ),
-                child: Row(
-                  children: [
-                    const Icon(
-                      Icons.info_outline_rounded,
-                      color: AppTheme.navy,
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: Text(
-                        'Pastikan informasi gempa, laporan '
-                        'masyarakat, dan lokasi evakuasi '
-                        'selalu diperbarui.',
-                        style: const TextStyle(
-                          fontSize: 12,
-                          height: 1.5,
-                          color: AppTheme.mediumGrey,
-                        ),
+              const SizedBox(height: 22),
+              Row(
+                children: [
+                  const Expanded(
+                    child: Text(
+                      'Pengelolaan Data Gempa',
+                      style: TextStyle(
+                        color: AppTheme.navy,
+                        fontSize: 17,
+                        fontWeight: FontWeight.bold,
                       ),
                     ),
-                  ],
-                ),
+                  ),
+                  TextButton(
+                    onPressed: onOpenEarthquake,
+                    child: const Text(
+                      'Lihat Menu',
+                      style: TextStyle(
+                        color: AppTheme.primaryRed,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                ],
               ),
+              const SizedBox(height: 8),
             ],
           ),
-        );
-      },
+        ),
+        const SizedBox(
+          height: 390,
+          child: AdminEarthquakeScreen(
+            showAppBar: false,
+          ),
+        ),
+      ],
     );
   }
 }
@@ -473,13 +380,11 @@ class _SummaryStatCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(12),
+      padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         color: AppTheme.white,
         borderRadius: BorderRadius.circular(15),
-        border: Border.all(
-          color: AppTheme.borderGrey,
-        ),
+        border: Border.all(color: AppTheme.borderGrey),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -488,8 +393,8 @@ class _SummaryStatCard extends StatelessWidget {
           Row(
             children: [
               Container(
-                width: 32,
-                height: 32,
+                width: 34,
+                height: 34,
                 decoration: BoxDecoration(
                   color: color.withValues(alpha: 0.10),
                   borderRadius: BorderRadius.circular(10),
@@ -501,25 +406,18 @@ class _SummaryStatCard extends StatelessWidget {
                 ),
               ),
               const Spacer(),
-              Flexible(
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: Text(
-                    count.toString(),
-                    style: const TextStyle(
-                      color: AppTheme.navy,
-                      fontSize: 22,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
+              Text(
+                count.toString(),
+                style: const TextStyle(
+                  color: AppTheme.navy,
+                  fontSize: 22,
+                  fontWeight: FontWeight.bold,
                 ),
               ),
             ],
           ),
           Text(
             title,
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
             style: const TextStyle(
               color: AppTheme.mediumGrey,
               fontSize: 12,
@@ -556,18 +454,16 @@ class _QuickMenuCard extends StatelessWidget {
         onTap: onTap,
         borderRadius: BorderRadius.circular(14),
         child: Container(
-          padding: const EdgeInsets.all(13),
+          padding: const EdgeInsets.all(14),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(14),
-            border: Border.all(
-              color: AppTheme.borderGrey,
-            ),
+            border: Border.all(color: AppTheme.borderGrey),
           ),
           child: Row(
             children: [
               Container(
-                width: 42,
-                height: 42,
+                width: 44,
+                height: 44,
                 decoration: BoxDecoration(
                   color: color.withValues(alpha: 0.10),
                   borderRadius: BorderRadius.circular(12),

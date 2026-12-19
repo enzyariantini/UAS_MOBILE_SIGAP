@@ -60,14 +60,12 @@ class _AdminReportVerificationScreenState
                 color: AppTheme.primaryRed,
               ),
               SizedBox(width: 10),
-              Flexible(
-                child: Text(
-                  'Detail Laporan',
-                  style: TextStyle(
-                    color: AppTheme.navy,
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold,
-                  ),
+              Text(
+                'Detail Laporan',
+                style: TextStyle(
+                  color: AppTheme.navy,
+                  fontSize: 18,
+                  fontWeight: FontWeight.bold,
                 ),
               ),
             ],
@@ -100,7 +98,7 @@ class _AdminReportVerificationScreenState
             TextButton(
               onPressed: () => Navigator.pop(dialogContext),
               child: const Text(
-                'TUTUP',
+                'Tutup',
                 style: TextStyle(color: AppTheme.mediumGrey),
               ),
             ),
@@ -114,7 +112,7 @@ class _AdminReportVerificationScreenState
                   );
                 },
                 child: const Text(
-                  'PROSES',
+                  'Proses',
                   style: TextStyle(color: Colors.blue),
                 ),
               ),
@@ -128,7 +126,7 @@ class _AdminReportVerificationScreenState
                   );
                 },
                 child: const Text(
-                  'SELESAI',
+                  'Selesai',
                   style: TextStyle(color: AppTheme.success),
                 ),
               ),
@@ -142,7 +140,7 @@ class _AdminReportVerificationScreenState
                   );
                 },
                 child: const Text(
-                  'TOLAK',
+                  'Tolak',
                   style: TextStyle(color: AppTheme.primaryRed),
                 ),
               ),
@@ -157,11 +155,10 @@ class _AdminReportVerificationScreenState
     String reportId,
     String newStatus,
   ) {
-    final success = context.read<ReportProvider?>()?.updateReportStatus(
+    final success = context.read<ReportProvider>().updateReportStatus(
           id: reportId,
           status: newStatus,
-        ) ??
-        false;
+        );
 
     Navigator.pop(dialogContext);
 
@@ -367,7 +364,7 @@ class _AdminReportVerificationScreenState
             ),
             const SizedBox(height: 16),
             const Text(
-              'Belum ada laporan',
+              'Belum Ada Laporan',
               style: TextStyle(
                 fontSize: 16,
                 fontWeight: FontWeight.bold,
@@ -533,8 +530,7 @@ class _AdminReportVerificationScreenState
 
   @override
   Widget build(BuildContext context) {
-    final reportProvider = context.watch<ReportProvider?>();
-    final reports = reportProvider?.reports ?? [];
+    final reports = context.watch<ReportProvider>().reports;
 
     final filteredReports = _selectedFilter == 'Semua'
         ? reports
